@@ -13,7 +13,7 @@ This allows Microdot to listen to HTTP requests on port 6555 without administrat
 1. Run all the tests in the solution.
 
 ## Signing the Contributor License Agreement
-Before we can accept contributions from you, you must sign our Contributor License Agreement. To do that:
+Before we can accept contributions from you, you must sign our Contributor License Agreement. To do that:  
 1. 
 
 ## Coding Conventions
