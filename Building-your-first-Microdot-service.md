@@ -56,6 +56,7 @@ Your service interface must adhere to a few requirements:
 * It must be decorated with the `HttpService` attribute that contains its default base port.
 
 ## Grains project
+This project will contains grains and their interfaces. This includes the Service Grain and other grains. Orleans generates serialization and client code during build time and runtime, so two additional NuGets are required to support it.
 1. Create a new class library project named `InventoryService.Grains`.
 1. Add a reference to the Service Interface project.
 1. Add a new text file named `paket.references` with a the following:
@@ -141,3 +142,12 @@ namespace InventoryService.Grains
     }
 }
 ```
+
+## Main project
+
+The main project will be the executable and contain your Microdot host and Dependency Injection configuration (Ninject Bindings).
+1. Create a new console application project named `InventoryService`.
+1. Add a reference to the Service Interface and Grains project.
+1. Add a new text file named `paket.references` with a the following line `Gigya.Microdot.Orleans.Ninject.Host`
+4. Run `paket.exe install` (in the `.paket` folder).
+1. Add a C# class file with named `InventoryServiceHost.cs` with the following content:
