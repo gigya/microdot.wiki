@@ -1,4 +1,4 @@
-This document describe how to create a service with Microdot, step-by-step. We will create simple service called "InventoryService". This guide is written for Visual Studio 2017 with projects targeted at .NET Framework 4.7.
+This document describe how to create a service with Microdot, step-by-step. We will create simple service called "InventoryService" it contains just two simple methods one for shiping item out of inventory and one for restocking it.  This guide is written for Visual Studio 2017 with projects targeted at .NET Framework 4.7.
 
 ## Using Paket
 [Paket](https://fsprojects.github.io/Paket/) is an alternative to Microsoft's NuGet Package Manager which makes managing NuGets much easier. It allows specifying packages at the solution level instead of the project level, which keeps version synchronized (no more package consolidation).
