@@ -149,5 +149,89 @@ The main project will be the executable and contain your Microdot host and Depen
 1. Create a new console application project named `InventoryService`.
 1. Add a reference to the Service Interface and Grains project.
 1. Add a new text file named `paket.references` with a the following line `Gigya.Microdot.Orleans.Ninject.Host`
-4. Run `paket.exe install` (in the `.paket` folder).
-1. Add a C# class file with named `InventoryServiceHost.cs` with the following content:
+1. Run `paket.exe install` (in the `.paket` folder).
+1. Right click on the project in the **Solution Explorer** and click **Properties**. Select the **Build** tab on the left side and untick "Prefer 32-bit". Microdot doesn't support 32-bit processes at the stage.
+1. Open an administrator command prompt (WinKey+X, A, Alt+Y) and enter the following command, replacing `YourUsernameHere` with your Windows account name (including domain name if applicable):  
+`netsh http add urlacl url=http://+:10000/ user=YourUsernameHere`  
+This allows Microdot to listen to HTTP requests on port 6555 without administrator privileges. Alternatively, you can run Visual Studio as Administrator.
+1. Modify the project's `app.config` file to contain the following section: `<runtime><gcServer enabled="true" /><gcConcurrent enabled="false" /></runtime>`. This sets up the GC according to Orleans guidelines.
+1. Add an empty text file named `loadPaths.json` to the project and set its **Copy to Output Directory** property to **Copy if newer**. This file is required by the configuration system, and is used to specify paths to folders containing configuration files.
+1. Add a C# class file named `InventoryLog.cs` which will define how to perform logging and distributed tracing. Add the following content to it:
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Gigya.Microdot.Ninject;
+using Gigya.Microdot.Interfaces.Events;
+using Gigya.Microdot.Interfaces.Logging;
+using Ninject.Syntax;
+using Gigya.Microdot.SharedLogic.Logging;
+using System.Diagnostics;
+
+namespace InventoryService
+{
+    internal class InventoryLog : LogBase, ILoggingModule, IEventPublisher
+    {
+        public override TraceEventType? MinimumTraceLevel { get; set; }
+
+        public void Bind(IBindingToSyntax<ILog> logBinding, IBindingToSyntax<IEventPublisher> eventPublisherBinding)
+        {
+            logBinding.ToConstant(this);
+            eventPublisherBinding.ToConstant(this);
+        }
+
+        public PublishingTasks TryPublish(IEvent evt)
+        {
+            Debug(log => log(evt.EventType, unencryptedTags: evt));
+
+            return new FlumePublishingTasks
+            {
+                PublishEvent = Task.FromResult(true),
+                PublishAudit = Task.FromResult(false)
+            };
+        }
+
+        protected override Task<bool> WriteLog(TraceEventType level, LogCallSiteInfo logCallSiteInfo, string message, Dictionary<string, string> encryptedTags, Dictionary<string, string> unencryptedTags, Exception exception = null, string stackTrace = null)
+        {
+            if (level <= MinimumTraceLevel)
+                Console.WriteLine(message ?? exception?.ToString());
+
+            return Task.FromResult(true);
+        }
+    }
+}
+```
+10. Add a C# class file named `InventoryServiceHost.cs`. It will contain the host of your service. Add the following content:
+```csharp
+using Gigya.Microdot.Orleans.Ninject.Host;
+using Gigya.Microdot.Ninject;
+using System.Diagnostics;
+
+namespace InventoryService
+{
+    public class InventoryServiceHost : MicrodotOrleansServiceHost
+    {
+        public override ILoggingModule GetLoggingModule() => new InventoryLog { MinimumTraceLevel = TraceEventType.Warning };
+    }
+}
+```
+11. Modify the Program.cs file to contain the following:
+```csharp
+using System;
+
+namespace InventoryService
+{
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            Environment.SetEnvironmentVariable("GIGYA_CONFIG_ROOT", Environment.CurrentDirectory + "\\");
+            new InventoryServiceHost().Run();
+        }
+    }
+}
+```
+12. Set the project as the startup project and then start debugging (F5). You should see a console window open and after a short pause it should display the line: `Service initialized in interactive mode (command line). Press [Alt+S] to stop the service gracefully.`
+
+## Client project
+In order to see the service running, we have to call it somehow. We'll create a simple client that uses ServiceProxy to call the methods of the service.
