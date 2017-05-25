@@ -21,7 +21,7 @@ This tells Paket we're using four Microdot NuGets in this solution, limiting the
 
 ## Service Interface project
 
-The service interface defines what operations your service provides to its callers. It is put in its own project so it can be published as a NuGet package, which can then be consumed by others, allowing them to call the service using the ServiceProxy.
+The service interface defines what operations your service provides to its callers. It is put in its own project so it can be published as a NuGet package, which can then be consumed by others, allowing them to call the service using the ServiceProxy. In this example, it contains two simple methods - one used for shipping items out of inventory and one for restocking it.
 
 1. Create a new class library project named `InventoryService.Interface`.
 1. Add a new text file named [`paket.references`](https://fsprojects.github.io/Paket/references-files.html) with a single line: `Gigya.ServiceContract`. This instructs Paket to add the `Gigya.ServiceContract` NuGet package to this project.
