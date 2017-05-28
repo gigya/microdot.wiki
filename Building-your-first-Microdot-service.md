@@ -2,7 +2,7 @@ This document describe how to create a service with Microdot, step-by-step. We w
 
 InventoryService is an extremely simple service used to manage inventory for products. You ship items, which decrease the current stock, and you can restock, which increase the current stock.
 
-![InventoryService Class Diagram](hhttps://cloud.githubusercontent.com/assets/1709453/26530550/852853d4-43df-11e7-9bb5-ceb38cd81d55.png)
+![InventoryService Class Diagram](https://cloud.githubusercontent.com/assets/1709453/26530550/852853d4-43df-11e7-9bb5-ceb38cd81d55.png)
 
 Class diagram describing the main classes in the solution, to what project they belong and what attributes are applied to each.
 * Boxes in purple are types that are included in the Orleans assemblies
