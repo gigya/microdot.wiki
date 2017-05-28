@@ -9,15 +9,17 @@ This document describe how to create a service with Microdot, step-by-step. We w
 1. Add the following text to the [`paket.dependencies`](https://fsprojects.github.io/Paket/dependencies-file.html) file:
 ```
 source https://www.nuget.org/api/v2/
+framework: auto-detect
 
 nuget Gigya.ServiceContract ~> 2.0
-nuget Gigya.Microdot.Interfaces ~> 1.0
-nuget Gigya.Microdot.Orleans.Hosting ~> 1.0
-nuget Gigya.Microdot.Orleans.Ninject.Host ~> 1.0
+nuget Gigya.Microdot.Interfaces ~> 1.0.0-develop-00065
+nuget Gigya.Microdot.Orleans.Hosting ~> 1.0.0-develop-00065
+nuget Gigya.Microdot.Orleans.Ninject.Host ~> 1.0.0-develop-00065
+nuget Gigya.Microdot.Logging.NLog ~> 1.0.0-develop-00065
 nuget Microsoft.Orleans.OrleansCodeGenerator
 nuget Microsoft.Orleans.OrleansCodeGenerator.Build
 ```
-This tells Paket we're using four Microdot NuGets in this solution, limiting their version to specific major versions (e.g. `~> 1.0` is equivalent to the NuGet version range of `[1.0,2.0)`) and two Orleans NuGets with their versions not specified (will be constrained by the Microdot NuGet dependency requirements). When using `paket update` command, Paket will update the packages to the highest non-prerelease versions that have a major version of 1. We don't other major versions because they can contain breaking changes (as per [Semantic Versioning](http://semver.org/)).
+This tells Paket we're using five Microdot NuGets in this solution, limiting their version to specific major versions (e.g. `~> 1.0` is equivalent to the NuGet version range of `[1.0,2.0)`) and two Orleans NuGets with their versions not specified (will be constrained by the Microdot NuGet dependency requirements). When using `paket update` command, Paket will update the packages to the highest non-prerelease versions that have a major version of 1. We don't want other major versions because they can contain breaking changes (as per [Semantic Versioning](http://semver.org/)).
 
 ## Service Interface project
 
@@ -113,9 +115,11 @@ namespace InventoryService.Grains
 ```
 6. Add a C# class file with named `InventoryServiceGrain.cs` with the following content:
 ```csharp
+using Gigya.Microdot.Interfaces.Logging;
 using InventoryService.Interface;
 using Orleans;
 using Orleans.Concurrency;
+using System;
 using System.Threading.Tasks;
 
 namespace InventoryService.Grains
@@ -126,17 +130,32 @@ namespace InventoryService.Grains
     [StatelessWorker]
     public class InventoryServiceGrain : Grain, IInventoryServiceGrain
     {
+        private ILog Log { get; }
+
+        public InventoryServiceGrain(ILog log)
+        {
+            Log = log;
+        }
+
         public async Task RestockItems(Product product, int quantity)
         {
+            if (quantity < 1)
+                throw new ArgumentOutOfRangeException(nameof(quantity), "Restock quantity must be greater than 0.");
+
             var grain = GrainFactory.GetGrain<IProductGrain>(product.Id);
             await grain.ModifyStock(quantity);
+            Log.Info(_ => _("Product successfully restocked", unencryptedTags: new { product.Name, product.Id, quantity }));
         }
 
         public async Task ShipItems(Product product, int quantity)
         {
+            if (quantity < 1)
+                throw new ArgumentOutOfRangeException(nameof(quantity), "Ship quantity must be greater than 0.");
+
             var grain = GrainFactory.GetGrain<IProductGrain>(product.Id);
             await grain.ModifyStock(-quantity);
-            
+            Log.Info(_ => _("Product successfully shipped", unencryptedTags: new { product.Name, product.Id, quantity }));
+
             // TODO: Send notification to customer that item has shipped
         }
     }
@@ -154,68 +173,52 @@ The main project will be the executable and contain your Microdot host and Depen
 1. Open an administrator command prompt (WinKey+X, A, Alt+Y) and enter the following command, replacing `YourUsernameHere` with your Windows account name (including domain name if applicable):  
 `netsh http add urlacl url=http://+:10000/ user=YourUsernameHere`  
 This allows Microdot to listen to HTTP requests on port 6555 without administrator privileges. Alternatively, you can run Visual Studio as Administrator.
-1. Modify the project's `app.config` file to contain the following section: `<runtime><gcServer enabled="true" /><gcConcurrent enabled="false" /></runtime>`. This sets up the GC according to Orleans guidelines.
-1. Add an empty text file named `loadPaths.json` to the project and set its **Copy to Output Directory** property to **Copy if newer**. This file is required by the configuration system, and is used to specify paths to folders containing configuration files.
-1. Add a C# class file named `InventoryLog.cs` which will define how to perform logging and distributed tracing. Add the following content to it:
-```csharp
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using Gigya.Microdot.Ninject;
-using Gigya.Microdot.Interfaces.Events;
-using Gigya.Microdot.Interfaces.Logging;
-using Ninject.Syntax;
-using Gigya.Microdot.SharedLogic.Logging;
-using System.Diagnostics;
+1. To set up the correct GC mode according to Orleans guidelines and to configure NLog, modify the project's `app.config` file to contain the following:
+```xml
+<?xml version="1.0" encoding="utf-8" ?>
+<configuration>
+  <configSections>
+    <section name="nlog" type="NLog.Config.ConfigSectionHandler, NLog"/>
+  </configSections>
+  
+  <nlog throwExceptions="true" throwConfigExceptions="true" xmlns="http://www.nlog-project.org/schemas/NLog.xsd" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <targets>
+      <target name="Console" xsi:type="ColoredConsole" layout="${time} ${pad:padding=-5:inner=${level:uppercase=true}}  ${message}"/>
+      <target name="Null" xsi:type="Null"/>
+    </targets>
+    <rules>
+      <logger name="Gigya.Microdot.Orleans.Hosting.Logging.OrleansLogConsumer" maxlevel="Info" writeTo="Null" final="true" />
+      <logger name="*" minlevel="Info" writeTo="Console" />
+    </rules>
+  </nlog>
+  
+  <runtime>
+    <gcServer enabled="true" />
+    <gcConcurrent enabled="false" />
+  </runtime>
 
-namespace InventoryService
-{
-    internal class InventoryLog : LogBase, ILoggingModule, IEventPublisher
-    {
-        public override TraceEventType? MinimumTraceLevel { get; set; }
-
-        public void Bind(IBindingToSyntax<ILog> logBinding, IBindingToSyntax<IEventPublisher> eventPublisherBinding)
-        {
-            logBinding.ToConstant(this);
-            eventPublisherBinding.ToConstant(this);
-        }
-
-        public PublishingTasks TryPublish(IEvent evt)
-        {
-            Debug(log => log(evt.EventType, unencryptedTags: evt));
-
-            return new FlumePublishingTasks
-            {
-                PublishEvent = Task.FromResult(true),
-                PublishAudit = Task.FromResult(false)
-            };
-        }
-
-        protected override Task<bool> WriteLog(TraceEventType level, LogCallSiteInfo logCallSiteInfo, string message, Dictionary<string, string> encryptedTags, Dictionary<string, string> unencryptedTags, Exception exception = null, string stackTrace = null)
-        {
-            if (level <= MinimumTraceLevel)
-                Console.WriteLine(message ?? exception?.ToString());
-
-            return Task.FromResult(true);
-        }
-    }
-}
+  <startup>
+    <supportedRuntime version="v4.0" sku=".NETFramework,Version=v4.7" />
+  </startup>
+</configuration>
 ```
-10. Add a C# class file named `InventoryServiceHost.cs`. It will contain the host of your service. Add the following content:
+8. Add an empty text file named `loadPaths.json` to the project and set its **Copy to Output Directory** property to **Copy if newer**. This file is required by the configuration system, and is used to specify paths to folders containing configuration files.
+
+9. Add a C# class file named `InventoryServiceHost.cs`. It will contain the host of your service. Add the following content:
 ```csharp
 using Gigya.Microdot.Orleans.Ninject.Host;
 using Gigya.Microdot.Ninject;
-using System.Diagnostics;
+using Gigya.Microdot.Logging.NLog;
 
 namespace InventoryService
 {
     public class InventoryServiceHost : MicrodotOrleansServiceHost
     {
-        public override ILoggingModule GetLoggingModule() => new InventoryLog { MinimumTraceLevel = TraceEventType.Warning };
+        public override ILoggingModule GetLoggingModule() => new NLogModule();
     }
 }
 ```
-11. Modify the Program.cs file to contain the following:
+10. Modify the Program.cs file to contain the following:
 ```csharp
 using System;
 
@@ -225,13 +228,13 @@ namespace InventoryService
     {
         static void Main(string[] args)
         {
-            Environment.SetEnvironmentVariable("GIGYA_CONFIG_ROOT", Environment.CurrentDirectory + "\\");
+            Environment.SetEnvironmentVariable("GIGYA_CONFIG_ROOT", Environment.CurrentDirectory);
             new InventoryServiceHost().Run();
         }
     }
 }
 ```
-12. Set the project as the startup project and then start debugging (F5). You should see a console window open and after a short pause it should display the line: `Service initialized in interactive mode (command line). Press [Alt+S] to stop the service gracefully.`
+11. Set the project as the startup project and then start debugging (F5). You should see a console window open and after a short pause it should display the line: `Service initialized in interactive mode (command line). Press [Alt+S] to stop the service gracefully.`
 
 ## Client project
 In order to see the service running, we have to call it somehow. We'll create a simple client that uses ServiceProxy to call the methods of the service.
