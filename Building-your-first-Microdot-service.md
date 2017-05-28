@@ -1,6 +1,6 @@
 This document describe how to create a service with Microdot, step-by-step. We will create simple service called "InventoryService". This guide is written for Visual Studio 2017 with projects targeted at .NET Framework 4.7.
 
-InventoryService is an extremely simple service used to manage inventory for products. You ship items, which decrease the current stock, and you can restock, which increase the current stock.
+InventoryService is an extremely simple service used to manage inventory for products. You can ship items, which decrease the current stock, and you can restock, which increase the current stock.
 
 ![InventoryService Class Diagram](https://cloud.githubusercontent.com/assets/1709453/26530550/852853d4-43df-11e7-9bb5-ceb38cd81d55.png)
 
