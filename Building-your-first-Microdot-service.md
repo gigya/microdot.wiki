@@ -11,15 +11,19 @@ This document describe how to create a service with Microdot, step-by-step. We w
 source https://www.nuget.org/api/v2/
 framework: auto-detect
 
+source https://www.nuget.org/api/v2/
+framework: auto-detect
+
 nuget Gigya.ServiceContract ~> 2.0
 nuget Gigya.Microdot.Interfaces ~> 1.0.0-develop-00065
 nuget Gigya.Microdot.Orleans.Hosting ~> 1.0.0-develop-00065
 nuget Gigya.Microdot.Orleans.Ninject.Host ~> 1.0.0-develop-00065
 nuget Gigya.Microdot.Logging.NLog ~> 1.0.0-develop-00065
+nuget Gigya.Microdot.Ninject ~> 1.0.0-develop-00065
 nuget Microsoft.Orleans.OrleansCodeGenerator
 nuget Microsoft.Orleans.OrleansCodeGenerator.Build
 ```
-This tells Paket we're using five Microdot NuGets in this solution, limiting their version to specific major versions (e.g. `~> 1.0` is equivalent to the NuGet version range of `[1.0,2.0)`) and two Orleans NuGets with their versions not specified (will be constrained by the Microdot NuGet dependency requirements). When using `paket update` command, Paket will update the packages to the highest non-prerelease versions that have a major version of 1. We don't want other major versions because they can contain breaking changes (as per [Semantic Versioning](http://semver.org/)).
+This tells Paket we're using six Microdot NuGets in this solution, limiting their version to specific major versions (e.g. `~> 1.0` is equivalent to the NuGet version range of `[1.0,2.0)`) and two Orleans NuGets with their versions not specified (will be constrained by the Microdot NuGet dependency requirements). When using `paket update` command, Paket will update the packages to the highest non-prerelease versions that have a major version of 1. We don't want other major versions because they can contain breaking changes (as per [Semantic Versioning](http://semver.org/)).
 
 ## Service Interface project
 
@@ -51,11 +55,30 @@ namespace InventoryService.Interface
     }
 }
 ```
-Your service interface must adhere to a few requirements:
-* It must be public
-* All methods must return `Task` or `Task<T>`.
-* You must not define any properties or indexers.
-* It must be decorated with the `HttpService` attribute that contains its default base port.
+6. Any custom exceptions you throw from your service also need to be defined in the service interface project. Create a new C# file named `OutOfStockException.cs` with the following content:
+```csharp
+using Gigya.Common.Contracts.Exceptions;
+using System;
+using System.Runtime.Serialization;
+
+namespace InventoryService.Interface
+{
+    [Serializable]
+    public class OutOfStockException : RequestException
+    {
+        public OutOfStockException(string message) : base(message) { }
+        protected OutOfStockException(SerializationInfo info, StreamingContext context) : base(info, context) { }
+    }
+}
+```
+See the documentation of `SerializableException` for guidelines on how to properly create an exception for use in Microdot.
+
+### Remember
+Your service interface must:
+* Be public.
+* Have all methods return `Task` or `Task<T>`.
+* Not define any properties or indexers.
+* Decorated with the `HttpService` attribute that contains its default base port.
 
 ## Grains project
 This project will contains grains and their interfaces. This includes the Service Grain and other grains. Orleans generates serialization and client code during build time and runtime, so two additional NuGets are required to support it.
@@ -66,12 +89,14 @@ This project will contains grains and their interfaces. This includes the Servic
 Microsoft.Orleans.OrleansCodeGenerator
 Microsoft.Orleans.OrleansCodeGenerator.Build
 Gigya.Microdot.Interfaces
+Gigya.ServiceContract
 ```
 4. Run `paket.exe install` (in the `.paket` folder).
 1. Add a C# class file with named `ProductGrain.cs` with the following content:
 ```csharp
+using Gigya.Common.Contracts.Exceptions;
+using InventoryService.Interface;
 using Orleans;
-using System;
 using System.Threading.Tasks;
 
 namespace InventoryService.Grains
@@ -96,10 +121,10 @@ namespace InventoryService.Grains
             var updatedStock = CurrentStock + quantity;
 
             if (updatedStock < 0)
-                throw new InvalidOperationException($"Not enough stock to complete the operation. Only {CurrentStock} items in stock.");
+                throw new OutOfStockException($"Not enough stock to complete the operation. Only {CurrentStock} items in stock.");
 
             if (updatedStock > 1000)
-                throw new InvalidOperationException($"Cannot add stock - operation will cause the stock to exceed maximum of 1000 by {updatedStock - 1000}.");
+                throw new RequestException($"Cannot add stock - operation will cause the stock to exceed maximum of 1000 by {updatedStock - 1000}.");
 
             CurrentStock = updatedStock;
 
@@ -202,7 +227,7 @@ This allows Microdot to listen to HTTP requests on port 6555 without administrat
   </startup>
 </configuration>
 ```
-8. Add an empty text file named `loadPaths.json` to the project and set its **Copy to Output Directory** property to **Copy if newer**. This file is required by the configuration system, and is used to specify paths to folders containing configuration files.
+8. Add an text file named `loadPaths.json` to the project with a content of one line: `[ { "Pattern": ".\\*.config", "Priority": 1 } ]`. Set its **Copy to Output Directory** property to **Copy if newer**. This file is required by the configuration system, and is used to specify paths to folders containing configuration files.
 
 9. Add a C# class file named `InventoryServiceHost.cs`. It will contain the host of your service. Add the following content:
 ```csharp
@@ -238,3 +263,97 @@ namespace InventoryService
 
 ## Client project
 In order to see the service running, we have to call it somehow. We'll create a simple client that uses ServiceProxy to call the methods of the service.
+1. Create a new console application project named `InventoryService.Client`.
+1. Add a reference to the Service Interface project.
+1. Add a new text file named `paket.references` with a the following:
+```
+Gigya.Microdot.Interfaces
+Gigya.Microdot.Ninject
+Gigya.Microdot.Logging.NLog
+```
+4. Run `paket.exe install` (in the `.paket` folder).
+1. This project also needs `App.config` and `loadPaths.json` (with "Copy if newer"), having the same content as in the main project.
+1. Because we are not running in a production environment with full service discovery facilities, we need to suppress any discovery attempt of our service. We will do this by specifying that our service should be reached locally. Add an XML file to the project named `Discovery.config`. Set it to "Copy if newer". Add the following content:
+```XML
+<?xml version="1.0" encoding="utf-8" ?>
+<configuration>
+  <Discovery>
+    <Services>
+      <InventoryService Source="Local" />
+    </Services>
+  </Discovery>
+</configuration>
+```
+7. Add a C# file to the project named `FortuneCookieTrader.cs` with the following content:
+```csharp
+using Gigya.Microdot.Interfaces.Logging;
+using InventoryService.Interface;
+using System;
+using System.Threading.Tasks;
+
+namespace InventoryService.Client
+{
+    public class FortuneCookieTrader
+    {
+        private IInventoryService Inventory { get; }
+        private ILog Log { get; }
+
+        private Product Cookie { get; }
+
+        public FortuneCookieTrader(IInventoryService inventory, ILog log)
+        {
+            Inventory = inventory;
+            Log = log;
+
+            var productId = Guid.NewGuid();
+            var cookieNumber = BitConverter.ToUInt16(productId.ToByteArray(), 0);
+            Cookie = new Product { Id = productId, Name = $"Fortune Cookie #{cookieNumber}" };
+        }
+
+        public async Task Start()
+        {
+            while (true)
+            {
+                try
+                {
+                    await Inventory.ShipItems(Cookie, 3);
+                    Log.Info(_ => _("Shipped three fortune cookies.", unencryptedTags: new { Cookie.Name }));
+                    await Task.Delay(1000);
+                }
+                catch (OutOfStockException)
+                {
+                    Log.Error("Out of stock! Restocking 10 items.");
+                    await Inventory.RestockItems(Cookie, 10);
+                    await Task.Delay(5000);
+                }
+            }
+        }
+    }
+}
+```
+8. Modify `Program.cs` to contain the following:
+```csharp
+using Gigya.Microdot.Logging.NLog;
+using Gigya.Microdot.Ninject;
+using Ninject;
+using System;
+
+namespace InventoryService.Client
+{
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            Environment.SetEnvironmentVariable("GIGYA_CONFIG_ROOT", Environment.CurrentDirectory);
+
+            var kernel = new StandardKernel();
+            kernel.Load<MicrodotModule>();
+            kernel.Load<NLogModule>();
+
+            var trader = kernel.Get<FortuneCookieTrader>();
+            trader.Start().Wait();
+        }
+    }
+}
+```
+9. While the InventoryService is up and running in the background (Ctrl+F5) you can run this project to see it interact with the service.
