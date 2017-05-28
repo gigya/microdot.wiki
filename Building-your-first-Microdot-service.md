@@ -1,5 +1,14 @@
 This document describe how to create a service with Microdot, step-by-step. We will create simple service called "InventoryService". This guide is written for Visual Studio 2017 with projects targeted at .NET Framework 4.7.
 
+InventoryService is an extremely simple service used to manage inventory for products. You ship items, which decrease the current stock, and you can restock, which increase the current stock.
+
+![InventoryService Class Diagram](https://cloud.githubusercontent.com/assets/1709453/26530457/92dc1b8e-43dd-11e7-9d8d-31382f5539f2.png)
+
+Class diagram describing the main classes in the solution, to what project they belong and what attributes are applied to each.
+* Boxes in purple are types that are included in the Orleans assemblies
+* The yellow box is the service interface, separated into its own project and typically published as a NuGet package to be consumed by client of that service (e.g. frontend, other service).
+* Boxes in orange are grains and their interfaces, managed and run by Orleans. The two left ones are required by the Microdot architecture to be implemented that way - the service grain must implement a service grain interface (and must inherit from `Grain`, as required by Orleans), which in turn includes two interfaces: `IGrainWithIntegerKey` and the service interface. Other grains can be implements as desired.
+
 ## Using Paket
 [Paket](https://fsprojects.github.io/Paket/) is an alternative to Microsoft's NuGet Package Manager which makes managing NuGets much easier. It allows specifying packages at the solution level instead of the project level, which keeps version synchronized (no more package consolidation).
 
