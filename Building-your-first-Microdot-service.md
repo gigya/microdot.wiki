@@ -366,3 +366,9 @@ namespace InventoryService.Client
 }
 ```
 9. While the InventoryService is up and running in the background (Ctrl+F5) you can run this project to see it interact with the service.
+
+<br/><br/>
+
+>The finished result of this guide can be found at:
+>
+>https://github.com/gigya/microdot-samples/tree/master/InventoryService
