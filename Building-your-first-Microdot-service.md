@@ -84,6 +84,7 @@ Your service interface must:
 * Be public.
 * Have all methods return `Task` or `Task<T>`.
 * Not define any properties or indexers.
+* Not be generic (neither have generic parameters nor have methods with generic parameters).
 * Decorated with the `HttpService` attribute that contains its default base port.
 
 ## Grains project
