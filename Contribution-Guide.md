@@ -1,4 +1,4 @@
-This project accepts and encourages contributions to any aspect of the project - features, bug fixes, documentation, code review, community support, etc. Items marked with the 'up-for-grabs' label are good candidates for contributing.
+This project accepts and encourages contributions to any aspect of the project - features, bug fixes, documentation, code review, community support, etc. Items marked with the [contributions welcome] label are good candidates for contributing.
 
 ## Compiling and running tests
 1. Download the sources
