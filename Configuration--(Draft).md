@@ -127,6 +127,7 @@ When debugging a service, you may want to get its current configuration in order
 For this purpose, every Microdot service exposes a "config" endpoint, which can be called from outside of the service and will return its current config tree with all values from all levels, specifying which value is the value that is currently being used.
 In order to call the config endpoint, all you have to do is to call the service at the service's port, and add the prefix "/config". For instance, if your service is running on _localhost:4567_, you can call _http://localhost:4567/config_, and get a list of all configuration values, like this:
 
+```
 ===   Hash of everything: 1835166307     ===
 
 
@@ -170,3 +171,4 @@ Log.MaxQueuedLoggingEvents = "1000" [d:\gigya\config\eu\general.config] [UNUSED]
                        ~~~> "5000" [d:\gigya\config\_global\general.config] [USED]
 logging.ClassLogLevel.Enabled = "false" [d:\gigya\config\_global\general.config] [USED]
 Logging.ExcludeParams = "false" [d:\gigya\config\_global\general.config] [USED]
+```
