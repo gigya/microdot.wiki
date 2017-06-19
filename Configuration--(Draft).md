@@ -22,7 +22,7 @@ Each configuration level inherits values from the level above it. This inheriten
 The configuration repository is stored in XML files.
 Files are stored in dedicated directories. Configuration for each level is stored in its own directory.
 
-#### loadPaths.json file
+### loadPaths.json file
 The list of directories for each configuration levels is stored in a Json file called LoadPaths.
 By default, the file is stored at _D:\Gigya\Config\LoadPaths.json_.
 It contains a list of directories with priorities. The higher priority is considered to be higher level in the tree. Lower-priory levels will inherit the values of their parent level, and where needed, will override it with their own config values.
@@ -62,12 +62,14 @@ A Config object is mapped from some root in the configuration tree, which is def
 You can get the configuration object simply by including it on your class' constructor. 
 For instance, if you have a this config object:
 
+```csharp
 public class MyConfig: IConfigObject
 {
 ...
 }
-
+```
 Then you can specify it in your constructor:
+```csharp
 public class MyClass
 {
    private Func<MyConfig> GetConfig { set; }
@@ -76,14 +78,14 @@ public class MyClass
       GetConfig = getConfig;
    }
 }
-
+```
 It is recommended to include the parameter decorated with Func<>, so that it will be updated automatically when configuration files are updated. As long as files were not changed, calling this Func will return the same instance, and its execution complexity will be O(1).
 
 ### dictionary
 When a config object contains a property of type Dictionary, all config entries under this property-name will be mapped into this dictionary as key-value pairs.
 
 For instance, if we have this object:
-
+```csharp
 [ConfigurationRoot("MyConfig", RootStrategy.ReplaceClassNameWithPath)]
 public class MyConfigObject: IConfigObject
 {
@@ -95,8 +97,9 @@ public class Country
     public string Capital { get; set; }
     public ulong Population { get; set; }
 }
-
+```
 then this configuration file:
+```xml
 <configuration>
     <MyConfig>
         <Countries> 
@@ -105,9 +108,10 @@ then this configuration file:
         </Countries>
     </MyConfig>
 </onfiguration>
-
+```
 will be mapped to this object:
 
+```csharp
 new MyConfigObject
 {
     Countries = new Dictionary<string, Country>()
@@ -116,6 +120,7 @@ new MyConfigObject
         ["France"]  = new Country {Capital="Paris",  Population=66810000},
     }
 }
+```
 
 ## /config endpoint
 When debugging a service, you may want to get its current configuration in order to check if things are not configured correctly.
