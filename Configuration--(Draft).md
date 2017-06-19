@@ -57,6 +57,26 @@ The loadPaths file is making use of these environment variables, to generate the
 Configuration entries are mapped into Config Objects - objects that represent the configuration effective values in a .NET object.
 A Config object is mapped from some root in the configuration tree, which is defined using a **[ConfigurationRoot]** attribute. All values of configuration entries under this root are mapped into fields and properties on this object.
 
+You can get the configuration object simply by including it on your class' constructor. 
+For instance, if you have a this config object:
+
+public class MyConfig: IConfigObject
+{
+...
+}
+
+Then you can specify it in your constructor:
+public class MyClass
+{
+   private Func<MyConfig> GetConfig { set; }
+   public MyClass(Func<MyConfig> getConfig) 
+   {
+      GetConfig = getConfig;
+   }
+}
+
+It is recommended to include the parameter decorated with Func<>, so that it will be updated automatically when configuration files are updated. As long as files were not changed, calling this Func will return the same instance, and its execution complexity will be O(1).
+
 ### dictionary
 When a config object contains a property of type Dictionary, all config entries under this property-name will be mapped into this dictionary as key-value pairs.
 
