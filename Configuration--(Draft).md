@@ -44,12 +44,14 @@ When application is loaded, it reads a json file which defines all environment v
 The EnrironmentVariables file includes all information about the application currently running, like: Data-Center, Environment, and path for LoadPaths file. 
 If Environment variables are alerady defined, the enrvironmentVariables file would not override them.
 The file may look like this:
+```json
 {
     "DC": "eu",
     "ENV": "dev",
     "GIGYA_CONFIG_PATHS_FILE": "D:\\gigya\\Config\\loadPaths.json",
     "GIGYA_CONFIG_ROOT": "D:\\gigya\\config\\"
 }
+```
 
 The loadPaths file is making use of these environment variables, to generate the list of directories per each configuration level.
 
