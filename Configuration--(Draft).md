@@ -22,12 +22,12 @@ Each configuration level inherits values from the level above it. This inheritan
 The configuration repository is stored in XML files.
 Files are stored in dedicated directories. Configuration for each level is stored in its own directory.
 
-### loadPaths.json file
-The list of directories for each configuration levels is stored in a Json file called LoadPaths.
-By default, the file is stored at _D:\Gigya\Config\LoadPaths.json_.
+### configPaths.json file
+The list of directories for each configuration levels is stored in a Json file called configPaths.
+By default, the file is stored at _D:\Gigya\Config\configPaths.json_.
 It contains a list of directories with priorities. The higher priority is considered to be higher level in the tree. Lower-priory levels will inherit the values of their parent level, and where needed, will override it with their own config values.
 
-(loadPaths file example)
+(configPaths file example)
 
 ### Config XML files
 As mentioned before, each config entry is a leaf in the configuration tree.
@@ -37,23 +37,7 @@ Here is some example of equivalent configuration entries:
 
 (element entry, attribute entry, dot-separated entry, lower-case/upper-case entry)
 
-## Customization - Environment Variables
-Microdot is making use of environment variables as a customization tool.
-When application is loaded, it reads a json file which defines all environment variables which were not defined before. This file is located by default at _D:\Gigya\EnvironmentVariables.json_, but if the environment variable *GIGYA_ENVVARS_FILE* is set, it will use this path instead.
-
-The EnrironmentVariables file includes all information about the application currently running, like: Data-Center, Environment, and path for LoadPaths file. 
-If Environment variables are alerady defined, the enrvironmentVariables file would not override them.
-The file may look like this:
-```json
-{
-    "DC": "eu",
-    "ENV": "dev",
-    "GIGYA_CONFIG_PATHS_FILE": "D:\\gigya\\Config\\loadPaths.json",
-    "GIGYA_CONFIG_ROOT": "D:\\gigya\\config\\"
-}
-```
-
-The loadPaths file is making use of these environment variables, to generate the list of directories per each configuration level.
+The configPaths file is making use of these environment variables, to generate the list of directories per each configuration level.
 
 ## config objects
 Configuration entries are mapped into Config Objects - objects that represent the configuration effective values in a .NET object.
@@ -137,7 +121,7 @@ In order to call the config endpoint, all you have to do is to call the service 
 
 DC                          = eu
 ENV                         = staging
-GIGYA_CONFIG_PATHS_FILE     = d:/gigya/config/loadPaths.json
+GIGYA_CONFIG_PATHS_FILE     = d:/gigya/config/configPaths.json
 GIGYA_CONFIG_ROOT           = d:/gigya/config/
 ...
 
