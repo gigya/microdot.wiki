@@ -6,7 +6,7 @@ A Configuration Entry is a point in the configuration repository where some spec
 
 The configuration is built as a tree, so that each configuration entry is a leaf on the tree, and has a parent node, wich in turn can have its own parent node, which finally will lead to the tree's root.
 
-(Example of a configuration tree)
+![configuration tree](https://user-images.githubusercontent.com/20515114/27319601-f39c2d82-559a-11e7-8c4f-dd7d60f2db80.jpg)
 
 ## Configuration levels
 A configuration level represents the specific level on which configuration should take affect.
