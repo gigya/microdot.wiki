@@ -10,13 +10,13 @@ The configuration is built as a tree, so that each configuration entry is a leaf
 
 ## Configuration levels
 A configuration level represents the specific level on which configuration should take affect.
-A level may be a Service, like a service which requires some specific behavior, a Data-Center which requires to configure some specific connection details, or an Environment within the Data-Center (like: dev, staging, prod) which may use a different logging-level.
-Each configuration entry may have a different value for each configuration level.
-This way you can define, for instance, a different configuration for a service running on "dev" environment than for one which is running on "prod" environment.
+A level may be a micro-service which requires some specific behavior, a Data-Center which requires to configure some specific connection details, or an Environment within the Data-Center (like: dev, staging, prod) which may use a different logging-level.
+Each configuration entry may have a different value at each configuration level.
+This way you can define, for instance, a different configuration for a service running on "dev" environment than for a service which is running on "prod" environment.
 
-Each configuration level inherits values from the level above it. This inheritence makes it possible to have some global configuration entries, which will contain a default values for all levels, and some level-specific configuration for specific configuration entries on each level.
+Each configuration level inherits values from the level above it. This inheritance makes it possible to have some global configuration entries, which will contain a default values for all levels, and some level-specific configuration for specific configuration entries on each level.
 
-(Tree of configuration levels)
+![configuration levels](https://user-images.githubusercontent.com/20515114/27321392-bf8a994a-55a2-11e7-9bf2-f1002d01bbbf.jpg)
 
 ## Configuration files
 The configuration repository is stored in XML files.
