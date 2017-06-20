@@ -23,9 +23,9 @@ The configuration repository is stored in XML files.
 Files are stored in dedicated directories. Configuration for each level is stored in its own directory.
 
 ### configPaths.json file
-The list of directories for each configuration levels is stored in a Json file called configPaths.
-By default, the file is stored at _D:\Gigya\Config\loadPaths.json_.
-It contains a list of directories with priorities. The higher priority is considered to be a higher level. Lower-priory levels will inherit the values of their parent level, and where needed, will override it with their own config values.
+The list of directories for each configuration levels is stored in a Json file.
+The file's location can be set by an Environment-Variable: **GIGYA_CONFIG_PATHS_FILE**. (By default, the file is stored at _D:\Gigya\Config\loadPaths.json_)
+It contains a list of directories with priorities. The lower priority is considered to be a higher level. Lower levels will inherit the values of their parent level, and where needed, will override it with their own values for specific configuration entries.
 
 ```
 [
