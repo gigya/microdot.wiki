@@ -14,7 +14,7 @@ A level may be a micro-service which requires some specific behavior, a Data-Cen
 Each configuration entry may have a different value at each configuration level.
 This way you can define, for instance, a different configuration for a service running on "dev" environment than for a service which is running on "prod" environment.
 
-Each configuration level inherits values from the level above it. This inheritance makes it possible to have some global configuration entries, which will contain a default values for all levels, and some level-specific configuration for specific configuration entries on each level.
+Each configuration level inherits values from the level above it. This inheritance makes it possible to have some global configuration entries, which will contain default values for all levels, and some level-specific configuration for specific configuration entries on each level.
 
 ![configuration levels](https://user-images.githubusercontent.com/20515114/27321392-bf8a994a-55a2-11e7-9bf2-f1002d01bbbf.jpg)
 
@@ -24,10 +24,18 @@ Files are stored in dedicated directories. Configuration for each level is store
 
 ### configPaths.json file
 The list of directories for each configuration levels is stored in a Json file called configPaths.
-By default, the file is stored at _D:\Gigya\Config\configPaths.json_.
-It contains a list of directories with priorities. The higher priority is considered to be higher level in the tree. Lower-priory levels will inherit the values of their parent level, and where needed, will override it with their own config values.
+By default, the file is stored at _D:\Gigya\Config\loadPaths.json_.
+It contains a list of directories with priorities. The higher priority is considered to be a higher level. Lower-priory levels will inherit the values of their parent level, and where needed, will override it with their own config values.
 
-(configPaths file example)
+```
+[
+  {Pattern: 'D:/Microdot/Config/_Global/*.config',          	Priority:  1 },   
+  {Pattern: 'D:/Microdot/Config/Services/$(appName)/*.config',  Priority:  2 },  
+  {Pattern: 'D:/Microdot/Config/DataCenters/%DC%/*.config',  	Priority:  3 },  
+  {Pattern: 'D:/Microdot/Config/Environments/%ENV%/*.config',  	Priority:  4 }
+]
+```
+![config paths](https://user-images.githubusercontent.com/20515114/27336490-619327ea-55d8-11e7-8a53-b6298abb5985.jpg)
 
 ### Config XML files
 As mentioned before, each config entry is a leaf in the configuration tree.
@@ -149,8 +157,6 @@ OSVersion                     = Microsoft Windows NT 6.1.7601 Service Pack 1
 
 ===   Configuration Entries (hash -1568813744)   ===
 
-Accounts.counters.defaultCountersPerSite = "50" [d:\gigya\config\_global\general.config] [UNUSED]
-Accounts.counters.defaultMaxPathDepth = "2" [d:\gigya\config\_global\general.config] [UNUSED]
 Log.MaxQueuedLoggingEvents = "1000" [d:\gigya\config\eu\general.config] [UNUSED]
                        ~~~> "5000" [d:\gigya\config\_global\general.config] [USED]
 logging.ClassLogLevel.Enabled = "false" [d:\gigya\config\_global\general.config] [USED]
