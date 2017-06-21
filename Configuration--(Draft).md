@@ -161,9 +161,9 @@ new HttpsConfiguration
 ```
 
 ## /config endpoint
-When debugging a service, you may want to have its current configuration in order to check if things are not configured correctly.
-For this purpose, every Microdot service exposes a "config" endpoint, which can be called from outside service and return its current configuration tree with all values from all levels, specifying which value is the value that is currently being used.
-In order to call the config endpoint, all you have to do is to call the service at the service's port, and add the prefix "/config". For instance, if your service is running on _localhost:4567_, you can call _http://localhost:4567/config_, and get a list of all configuration values and some more runtime data.
+When debugging a service, you may want to have its current configuration in order to check if things are not configured correctly.  
+For this purpose, every Microdot service exposes a "config" endpoint, which can be called from outside service and return its current configuration tree with all values from all levels, specifying which value is the value that is currently being used.  
+In order to call the config endpoint, all you have to do is to call the service at the service's port, and add the prefix "/config". For instance, if your service is running on _localhost:4567_, you can call _http://localhost:4567/config_, and get a list of all configuration values and some more runtime data.  
 It will look something like this:
 
 ```
