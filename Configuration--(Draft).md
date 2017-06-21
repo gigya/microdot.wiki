@@ -26,7 +26,7 @@ Files are stored in folders, one folder for each configuration level.
 ### configPaths.json
 The mapping of configuration levels to their matching folder is stored in a Json file.  
 The file's location can be set by an Environment-Variable: **GIGYA_CONFIG_PATHS_FILE**. (By default, the file is stored at _D:\Gigya\Config\loadPaths.json_)  
-The file is mapping a list of folders to their priority. The lower priority is considered to be the higher level.  
+The file is mapping a list of configuration level folders to their priority. The lower priority is considered to be the higher level.  
 ```
 [
   {Pattern: 'D:/Microdot/Config/_Global/*.config',          	Priority:  1 },   
@@ -41,13 +41,48 @@ You can use any Environment-Variable to customize your own configuration levels.
 
 ### Config XML files
 As mentioned before, each configuration entry is a leaf in the configuration tree.  
-The configuration tree is described by an XML file. Each Element in the XML file is considered as a node in the tree, and each edge element or attribute is considered as a leaf in the tree.
-It is possible to configure the same tree in different ways. 
-Here is some example of equivalent configuration entries:
+The configuration tree is described by an XML file. Each Element in the XML file is considered as a node in the tree, and each edge element or attribute is considered as a leaf in the tree.  
+It is possible to configure the same tree in different ways.  
+In the following example, the configuration files are are equivalent, and represents the same configuration entries:
 
-(element entry, attribute entry, dot-separated entry, lower-case/upper-case entry)
-
-The configPaths file is making use of these environment variables, to generate the list of directories per each configuration level.
+```xml
+<configuration>
+	<Https>
+		<Certificates>
+        	<DbCertificate> 
+        		<CertificatePath>LocalMachine\MY\db_cert</CertificatePath>
+            </DbCertificate>
+        	<CreditCardProviderCertificate> 
+        		<CertificatePath>LocalMachine\MY\cc_cert</CertificatePath>
+            </CreditCardProviderCertificate>
+		</Certificates>
+	</Https>
+</configuration>
+```
+```xml
+<configuration>
+	<Https>
+		<Certificates>
+			<DbCertificate CertificatePath="LocalMachine\MY\db_cert" />
+            <CreditCardProviderCertificate CertificatePath="LocalMachine\MY\cc_cert" />
+		</Certificates>
+	</Https>
+</configuration>
+```
+```xml
+<configuration>
+	<Https.Certificates.DbCertificate CertificatePath="LocalMachine\MY\db_cert" />
+    <Https.Certificates.CreditCardProviderCertificate CertificatePath="LocalMachine\MY\db_cert" />
+</configuration>
+```
+```xml
+<configuration>
+	<Https.Certificates>
+    	<DbCertificate CertificatePath="LocalMachine\MY\db_cert" />
+    	<CreditCardProviderCertificate CertificatePath="LocalMachine\MY\db_cert" />
+    </Https.Certificates>
+</configuration>
+```
 
 ## config objects
 Configuration entries are mapped into Config Objects - objects that represent the configuration effective values in a .NET object.
