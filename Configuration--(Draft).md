@@ -21,13 +21,12 @@ Each configuration level inherits values from the level above it. This inheritan
 
 ## Configuration files
 The configuration repository is stored in XML files.
-Files are stored in dedicated directories. Configuration for each level is stored in its own directory.
+Files are stored in folders, one folder for each configuration level.
 
-### configPaths.json file
-The list of directories for each configuration levels is stored in a Json file.
-The file's location can be set by an Environment-Variable: **GIGYA_CONFIG_PATHS_FILE**. (By default, the file is stored at _D:\Gigya\Config\loadPaths.json_)
-It contains a list of directories with priorities. The lower priority is considered to be a higher level. Lower levels will inherit the values of their parent level, and where needed, will override it with their own values for specific configuration entries.
-
+### configPaths.json
+The mapping of configuration levels to their matching folder is stored in a Json file.  
+The file's location can be set by an Environment-Variable: **GIGYA_CONFIG_PATHS_FILE**. (By default, the file is stored at _D:\Gigya\Config\loadPaths.json_)  
+The file is mapping a list of folders to their priority. The lower priority is considered to be the higher level.  
 ```
 [
   {Pattern: 'D:/Microdot/Config/_Global/*.config',          	Priority:  1 },   
@@ -36,10 +35,12 @@ It contains a list of directories with priorities. The lower priority is conside
   {Pattern: 'D:/Microdot/Config/Environments/%ENV%/*.config',  	Priority:  4 }
 ]
 ```
-![config paths](https://user-images.githubusercontent.com/20515114/27336490-619327ea-55d8-11e7-8a53-b6298abb5985.jpg)
+![config paths](https://user-images.githubusercontent.com/20515114/27336490-619327ea-55d8-11e7-8a53-b6298abb5985.jpg)  
+In the example above, we use %DC% and %ENV%, which are pre-defined on the running service by Environment-variables.  
+You can use any Environment-Variable to customize your own configuration levels.
 
 ### Config XML files
-As mentioned before, each config entry is a leaf in the configuration tree.
+As mentioned before, each configuration entry is a leaf in the configuration tree.  
 The configuration tree is described by an XML file. Each Element in the XML file is considered as a node in the tree, and each edge element or attribute is considered as a leaf in the tree.
 It is possible to configure the same tree in different ways. 
 Here is some example of equivalent configuration entries:
