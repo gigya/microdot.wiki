@@ -86,29 +86,49 @@ In the following example, the configuration files are are equivalent, and repres
 
 ## config objects
 Configuration entries are mapped into Config Objects - objects that represent the configuration effective values in a .NET object.
-A Config object is mapped from some root in the configuration tree, which is defined using a **[ConfigurationRoot]** attribute. All values of configuration entries under this root are mapped into fields and properties on this object.
-
-You can get the configuration object simply by including it on your class' constructor. 
-For instance, if you have a this config object:
+A Config object is mapped from some root in the configuration tree. All values of configuration entries under this root are mapped into fields and properties on this object.  
+By default, it is mapped from a top-level node with same name as class name, but it is possible to map it from  another tree root, by adding a **[ConfigurationRoot]** attribute to the config object. 
 
 ```csharp
-public class MyConfig: IConfigObject
+public class OrleansConfig: IConfigObject
 {
-...
+   public int MaxActiveThreads { get; set; }
+   public string MetricsTableWriteInterval { get; set; } = "00:00:01"; // Default value
+   public ZooKeeperConfig ZooKeeper { get; set; }
+}
+public class ZooKeeperConfig 
+{
+   public string ConnectionString { get; set; }
 }
 ```
-Then you can specify it in your constructor:
+> Config object example
+
+If you want to get the filled configuration object on code, you can simply include a parameter on your class' constructor:  
 ```csharp
-public class MyClass
+public class ThreadsProvider
 {
-   private Func<MyConfig> GetConfig { set; }
-   public MyClass(Func<MyConfig> getConfig) 
+   int currentThreadsCount;
+   private Func<OrleansConfig> GetConfig { set; }
+   public ThreadsProvider(Func<OrleansConfig> getConfig) 
    {
       GetConfig = getConfig;
    }
+   
+   public Thread CreateNewThread()
+   {
+      var config = GetConfig();
+      if (currentThreadsCount>=config.MaxActiveThreads)
+         throw new Exception ("Exceeded maximum number of active threads");
+      
+      /// (return a new thread)
+   }
 }
 ```
-It is recommended to include the parameter decorated with Func<>, so that it will be updated automatically when configuration files are updated. As long as files were not changed, calling this Func will return the same instance, and its execution complexity will be O(1).
+> Example of using a config object  
+
+As shown in the example above, it is recommended that the parameter will be decorated with Func<>. This will make sure that the object contains a fresh configuration.  
+As long as configuration files are not changed, the Func will return the same instance of config object on each call, and its execution complexity will be O(1).
+If configuration is updated while service is running, a new instance of the object will be returned.
 
 ### dictionary
 When a config object contains a property of type Dictionary, all config entries under this property-name will be mapped into this dictionary as key-value pairs.
@@ -136,7 +156,7 @@ then this configuration file:
             <France  Capital="Paris"  Population="66810000" />
         </Countries>
     </MyConfig>
-</onfiguration>
+</configuration>
 ```
 will be mapped to this object:
 
