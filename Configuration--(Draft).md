@@ -47,40 +47,40 @@ In the following example, the configuration files are are equivalent, and repres
 
 ```xml
 <configuration>
-	<Https>
-		<Certificates>
-        	<DbCertificate> 
-        		<CertificatePath>LocalMachine\MY\db_cert</CertificatePath>
-            </DbCertificate>
-        	<CreditCardProviderCertificate> 
-        		<CertificatePath>LocalMachine\MY\cc_cert</CertificatePath>
-            </CreditCardProviderCertificate>
-		</Certificates>
-	</Https>
+  <Https>
+    <Certificates>
+      <DbCertificate> 
+        <CertificatePath>LocalMachine\MY\db_cert</CertificatePath>
+      </DbCertificate>
+        <CreditCardProviderCertificate> 
+          <CertificatePath>LocalMachine\MY\cc_cert</CertificatePath>
+        </CreditCardProviderCertificate>
+    </Certificates>
+  </Https>
 </configuration>
 ```
 ```xml
 <configuration>
-	<Https>
-		<Certificates>
-			<DbCertificate CertificatePath="LocalMachine\MY\db_cert" />
-            <CreditCardProviderCertificate CertificatePath="LocalMachine\MY\cc_cert" />
-		</Certificates>
-	</Https>
+  <Https>
+    <Certificates>
+      <DbCertificate CertificatePath="LocalMachine\MY\db_cert" />
+      <CreditCardProviderCertificate CertificatePath="LocalMachine\MY\cc_cert" />
+    </Certificates>
+  </Https>
 </configuration>
 ```
 ```xml
 <configuration>
-	<Https.Certificates.DbCertificate CertificatePath="LocalMachine\MY\db_cert" />
-    <Https.Certificates.CreditCardProviderCertificate CertificatePath="LocalMachine\MY\db_cert" />
+  <Https.Certificates.DbCertificate CertificatePath="LocalMachine\MY\db_cert" />
+  <Https.Certificates.CreditCardProviderCertificate CertificatePath="LocalMachine\MY\db_cert" />
 </configuration>
 ```
 ```xml
 <configuration>
-	<Https.Certificates>
-    	<DbCertificate CertificatePath="LocalMachine\MY\db_cert" />
-    	<CreditCardProviderCertificate CertificatePath="LocalMachine\MY\db_cert" />
-    </Https.Certificates>
+  <Https.Certificates>
+    <DbCertificate CertificatePath="LocalMachine\MY\db_cert" />
+    <CreditCardProviderCertificate CertificatePath="LocalMachine\MY\db_cert" />
+  </Https.Certificates>
 </configuration>
 ```
 
