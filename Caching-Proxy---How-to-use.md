@@ -211,8 +211,9 @@ public class Result
 	public string Answer { get; set; }
 }
 ```
-<p> </p>
+
 <p>The only thing you'd have to change is your constructor, to the following:</p>
+
 ```csharp
 public MyClass(CachingProxyProvider<ISlowComponent> proxyProvider)
 {
