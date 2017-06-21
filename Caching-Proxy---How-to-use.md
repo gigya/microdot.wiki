@@ -184,3 +184,39 @@ INFO ServiceProxy: Calling remote service.. remoteEndpoint=localhost, remoteMeth
     </tr>
   </tbody>
 </table>
+
+<p>Despite being bundled in the Service Proxy NuGet (and having a similar name), the Caching Proxy is actually a completely separate and independent component that has no dependency on the Service Proxy. For service interfaces, the Service Proxy is wrapped in a Caching Proxy automatically, but you can manually wrap <em>any</em> interface and add memoization to it (but remember, currently it can only memoize async results). This may be useful for interfaces like the Hades Client or components that access expensive resources (file system, databases, 3rd party online services, intense computation/hashing/encryption, etc).</p>
+<p>Let's say you and an interface, <code>ISlowComponent</code> which you'd like to add memoization to. For that, instead of requesting <code>ISlowComponent</code>, request <code>CachingProxyProvider&lt;ISlowComponent&gt;</code>, and then simply use the <code>Proxy</code> property to get a wrapped instance. Let's see an example. It assumes you're using DI and that <code>ISlowComponent</code> is already setup up to be injected. Here's how your code would look like before making any modifications:</p>
+
+```csharp
+public class MyClass
+{
+	ISlowComponent Component { get; }
+
+	public MyClass(ISlowComponent slowComponent)
+	{
+		Component = slowComponent;
+	}
+}
+
+public interface ISlowComponent
+{
+	Task<Result> SlowlyCalculateItem(string data);
+}
+
+public class Result
+{
+	[Key]
+	public long Id { get; set; }
+	public string Answer { get; set; }
+}
+```
+<p> </p>
+<p>The only thing you'd have to change is your constructor, to the following:</p>
+```csharp
+public MyClass(CachingProxyProvider<ISlowComponent> proxyProvider)
+{
+   component = proxyProvider.Proxy;
+}
+```
+<p>And that's it, any calls to methods of the <code>Component</code> property will be memoized.</p>
