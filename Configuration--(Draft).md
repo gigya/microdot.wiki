@@ -118,7 +118,7 @@ public class ThreadsProvider
    public Thread CreateNewThread()
    {
       var config = GetConfig();
-      if (currentThreadsCount>=config.MaxActiveThreads)
+      if (currentThreadsCount >= config.MaxActiveThreads)
          throw new Exception ("Exceeded maximum number of active threads");
       
       /// (return a new thread)
