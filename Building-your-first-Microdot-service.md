@@ -199,8 +199,12 @@ namespace InventoryService.Grains
 The main project will be the executable and contain your Microdot host and Dependency Injection configuration (Ninject Bindings).
 1. Create a new console application project named `InventoryService`.
 1. Add a reference to the Service Interface and Grains project.
-1. Add a new text file named `paket.references` with a the following line `Gigya.Microdot.Orleans.Ninject.Host`
-1. Run `paket.exe install` (in the `.paket` folder).
+1. Add a new text file named `paket.references` with a the following:
+```
+Gigya.Microdot.Orleans.Ninject.Host
+Gigya.Microdot.Logging.NLog;
+```
+4. Run `paket.exe install` (in the `.paket` folder).
 1. Right click on the project in the **Solution Explorer** and click **Properties**. Select the **Build** tab on the left side and untick "Prefer 32-bit". Microdot doesn't support 32-bit processes at the stage.
 1. Open an administrator command prompt (WinKey+X, A, Alt+Y) and enter the following command, replacing `YourUsernameHere` with your Windows account name (including domain name if applicable):  
 `netsh http add urlacl url=http://+:10000/ user=YourUsernameHere`  
