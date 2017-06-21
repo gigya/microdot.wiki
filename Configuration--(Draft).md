@@ -13,7 +13,7 @@ A configuration level is a set of configuration values, which should take effect
 A service level is defined by the currently running environment, and may be a combination of Service name, Data-Center, Environment, or any other attribute which was defined for this service.
 
 It is possible to define different values for the same entry at different levels.
-This may be needed, for instance, if there exists some service which requires some specific behavior, a Data-Center which requires configuring some specific connection details, or an Environment within the Data-Center (like: dev, staging, prod) which may require a different logging-level.
+This may be needed, for instance, if there exists some service which requires some specific behavior, a Data-Center which requires configuring some specific connection details, and an Environment (like: dev, staging, prod) which may require a different logging-level.
 
 Each configuration level inherits values from the level above it. This inheritance makes it possible to have some global configuration entries, which will contain default values for all levels, and some level-specific configurations for specific configuration entries on each level.
 
