@@ -4,20 +4,11 @@
 </h1>
 <p>Are you aware of the dangers of cache poisoning? Do you understand the concept of memoization? Are you familiar with the subtle yet important difference between a cache key and a revoke key? Do you know in which situations you should use an absolute TTL and in which you should use a sliding TTL?</p>
 <p>
-  <strong>If you answered <em>no</em> to any of these question, please read the [Introduction and terminology](https://github.com/gigya/microdot/wiki/Caching-Proxy-Introduction-and-terminology)
-
-  </strong>
-  <strong> page before reading this page.</strong>
+  If you answered <em>no</em> to any of these question, please read the [Introduction and terminology](https://github.com/gigya/microdot/wiki/Caching-Proxy-Introduction-and-terminology) page before reading this page.
 </p>
 <hr/>
-<p>
-  <strong>
-    <br/>
-  </strong>
-</p>
-<p>
-  <strong> </strong>
-</p>
+
+
 <h1>How do I start using the Caching Proxy?</h1>
 <p>In version 2.0 of the Infrastructure we introduced support for Inversion of Control (IoC) via Dependency Injection (DI) in constructors. In Infrastructure 1.x you requested an instance of a service interface from the ServiceProxy class, while in Infrastructure 2.x you request the service interface by declaring it as a parameter in your constructor. This allows the Infrastructure to decide what implementation it provides for the given interface. In 2.0 we provided the Service Proxy as the implementation. Starting from 2.2 we provide the Service Proxy wrapped in a Caching Proxy, so you get the benefits of memoization without significant changes to your code. So you don't have to change the way you get the instance of a service interface to start using the Caching Proxy, if you're using Infrastructure 2.2 or above, you're already using the Caching Proxy.</p>
 <p>
@@ -120,6 +111,7 @@ INFO Caching has been enabled for an interface.. ConfigName=MyNamespace.ICoolSer
 INFO ServiceProxy: Calling remote service.. remoteEndpoint=localhost, remoteMethodName=GetCustomer, remotePort=5555, remoteServiceName=ICustomerService
 ```
 
+# Configuration
 
 <p>All configuration of the Caching Proxy are currently done at the interface level, just like the Service Proxy. You can currently configure the following:</p>
 <ul>
@@ -184,6 +176,8 @@ INFO ServiceProxy: Calling remote service.. remoteEndpoint=localhost, remoteMeth
     </tr>
   </tbody>
 </table>
+
+# Use outside Service Proxy
 
 <p>Despite being bundled in the Service Proxy NuGet (and having a similar name), the Caching Proxy is actually a completely separate and independent component that has no dependency on the Service Proxy. For service interfaces, the Service Proxy is wrapped in a Caching Proxy automatically, but you can manually wrap <em>any</em> interface and add memoization to it (but remember, currently it can only memoize async results). This may be useful for interfaces like the Hades Client or components that access expensive resources (file system, databases, 3rd party online services, intense computation/hashing/encryption, etc).</p>
 <p>Let's say you and an interface, <code>ISlowComponent</code> which you'd like to add memoization to. For that, instead of requesting <code>ISlowComponent</code>, request <code>CachingProxyProvider&lt;ISlowComponent&gt;</code>, and then simply use the <code>Proxy</code> property to get a wrapped instance. Let's see an example. It assumes you're using DI and that <code>ISlowComponent</code> is already setup up to be injected. Here's how your code would look like before making any modifications:</p>
