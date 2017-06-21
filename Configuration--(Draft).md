@@ -85,7 +85,7 @@ In the following example, the configuration files are are equivalent, and repres
 </configuration>
 ```
 
-## config objects
+## Config Objects
 Configuration entries are mapped into Config Objects - objects that represent the configuration effective values in a .NET object.
 A Config object is mapped from some root in the configuration tree. All values of configuration entries under this root are mapped into fields and properties on this object.  
 By default, it is mapped from a top-level node with same name as class name, but it is possible to map it from  another tree root, by adding a **[ConfigurationRoot]** attribute to the config object. 
