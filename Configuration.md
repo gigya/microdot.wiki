@@ -1,21 +1,26 @@
 # Configuration Repository
-Microdot is using a flexible configuration repository, which enables configuring each entry (key) with different values per level. 
+Microdot uses a flexible configuration repository based on XML files, which are arranged in a hierarchy. This enables configuring each entry (key) with different values per level. 
 
 ## Configuration Entry
-A Configuration Entry is a point in the configuration repository where some specific data is stored. Microdot will use this entry as a key at the configuration repository, by which it can get the user's preferences for a specific issue.
+A configuration entry is a point in the configuration repository where some specific data is stored. Each entry has a key and a value. The key is the location of the entry in the XML (similar to its XPath), while the value is the actual data stored. For example, the following XML represent an entry with the key `Logging.IncludeStackTrace` and value `true`.
 
-The configuration is built as a tree, so that each configuration entry is a leaf on the tree, and has a parent node, wich in turn can have its own parent node, which finally will lead to the tree's root.
+```xml
+<configuration>
+    <Logging IncludeStackTrace="true" />
+</configuration>
+```
+
+As is the nature of XML, all entries sit in a tree-like structure. The keys are a flattened representation of the path leading to the entry. Each configuration entry is a leaf on the tree, and has a parent entry, which in turn can have its own parent entry, which finally will lead to the tree's root, `<configuration>` (which is always excluded from the entry's key). XML elements and attributes are treated equally (except attributes cannot have child entries), so a an entry's value can either be a attribute's value (`Key="value"`) or an element's content (`<Key>value</Key>`) or any mix of the two.
 
 ![configuration tree](https://user-images.githubusercontent.com/20515114/27336652-e9f94a56-55d8-11e7-967a-4e9840dcdc28.jpg)
 
 ## Configuration levels
 A configuration level is a set of configuration values, which should take effect for services which are running under the specific level.  
-A service level is defined by the currently running environment, and may be a combination of Service name, Data-Center, Environment, or any other attribute which was defined for this service.
+A service level is either static (such as a global/default level) or defined by the currently running environment. It can represent configuration that is specific to a certain service, data center, environment, etc.
 
-It is possible to define different values for the same entry at different levels.
-This may be needed, for instance, if there exists some service which requires some specific behavior, a Data-Center which requires configuring some specific connection details, and an Environment (like: dev, staging, prod) which may require a different logging-level.
+It is possible to define different values for the same key at different levels. This is needed when the same service is installed in different environments that require different values. For instance, a service requires a feature to be toggled on by default, but in a specific environment it must be toggled off. Or if different data centers have different database connection strings, or if different environments (dev, staging, prod) require a different logging-level.
 
-Each configuration level inherits values from the level above it. This inheritance makes it possible to have some global configuration entries, which will contain default values for all levels, and some level-specific configurations for specific configuration entries on each level.
+Each configuration level inherits values from the level above it, and possibly overrides them. This inheritance makes it possible to have some global configuration entries, which will contain default values for all levels, and some level-specific configurations for specific configuration entries on each level. A service will only see the the configuration after all the levels applied, which is the effective configuration.
 
 ![configuration levels](https://user-images.githubusercontent.com/20515114/27381849-109f5fd8-568d-11e7-99e5-78d149209a1e.jpg)
 
@@ -24,28 +29,29 @@ The configuration repository is stored in XML files.
 Files are stored in folders, one folder for each configuration level.
 
 ### configPaths.json
-The mapping of configuration levels to their matching folder is stored in a Json file.  
-The file's location can be set by an Environment-Variable: **GIGYA_CONFIG_PATHS_FILE**. (By default, the file is stored at _D:\Gigya\Config\loadPaths.json_)  
-The file is mapping a list of configuration level folders to their priority. The lower priority is considered to be the higher level.  
-```
+The mapping of configuration levels to their matching folder is stored in a JSON file that usually named `configPaths.json`. The file's location can be set by an environment variable named **GIGYA_CONFIG_PATHS_FILE**. (By default, the file is stored at _D:\Gigya\Config\loadPaths.json_). The file is a list of configuration folders, each representing a level, sorted by their priority. The lowest priority is considered to be the first level. Any level with a higher priority will override it.
+
+```json
 [
-  {Pattern: 'D:/Microdot/Config/_Global/*.config',									Priority:  1 },   
-  {Pattern: 'D:/Microdot/Config/_Global/Services/$(appName)/*.config',				Priority:  2 },  
-  {Pattern: 'D:/Microdot/Config/DataCenters/%DC%/*.config',							Priority:  3 },  
-  {Pattern: 'D:/Microdot/Config/DataCenters/%DC%/Environments/%ENV%/*.config',  	Priority:  4 }
+  { "Pattern": "D:/Microdot/Config/_Global/*.config", "Priority" : 1 },   
+  { "Pattern": "D:/Microdot/Config/_Global/Services/$(appName)/*.config", "Priority": 2 },  
+  { "Pattern": "D:/Microdot/Config/DataCenters/%DC%/*.config",	"Priority": 3 },  
+  { "Pattern": "D:/Microdot/Config/DataCenters/%DC%/Environments/%ENV%/*.config", "Priority": 4 }
 ]
 ```
 ![config paths](https://user-images.githubusercontent.com/20515114/27382889-5f43ecae-5691-11e7-9305-16e19704899e.jpg)
 
-In the example above, we use %DC% and %ENV%, which are pre-defined on runtime by Environment-variables.  
-You can use any Environment-Variable to customize your own configuration levels.
+In the example above, we use `$(appName)` which is a special token that is replaced by the name of your service, and we use `%DC%` and `%ENV%` which are environment variables. You can use any environment variable to customize your own configuration levels by enclosing the environment variable name between two percent signs (`%`). `$(appName)` and environment variables can also be used inside configuration values (but not keys).
 
-### Config XML files
-As mentioned before, each configuration entry is a leaf in the configuration tree.  
-The configuration tree is described by an XML file. Each Element in the XML file is considered as a node in the tree, and each edge element or attribute is considered as a leaf in the tree.  
-It is possible to configure the same tree in different ways.  
-In the following example, the configuration files are are equivalent, and represents the same configuration entries:
+### XML Elements vs. Attributes
+As mentioned before, it is possible to specify configuration in different ways. Let's take two entries as an example:
 
+* Key: `Https.Certificates.DbCertificate.CertificatePath`, Value: `LocalMachine\MY\db_cert`
+* Key: `Https.Certificates.CreditCardProviderCertificate.CertificatePath`, Value: `LocalMachine\MY\cc_cert`
+
+In the following example, the configuration files are are equivalent, and represents the same two configuration entries.
+
+Fully expanded XML elements with content (most verbose)
 ```xml
 <configuration>
   <Https>
@@ -60,6 +66,8 @@ In the following example, the configuration files are are equivalent, and repres
   </Https>
 </configuration>
 ```
+
+Fully expanded XML elements with attributes
 ```xml
 <configuration>
   <Https>
@@ -70,33 +78,43 @@ In the following example, the configuration files are are equivalent, and repres
   </Https>
 </configuration>
 ```
+
+Collapsed XML elements with attributes (most compact)
 ```xml
 <configuration>
   <Https.Certificates.DbCertificate CertificatePath="LocalMachine\MY\db_cert" />
   <Https.Certificates.CreditCardProviderCertificate CertificatePath="LocalMachine\MY\db_cert" />
 </configuration>
 ```
+
+Inconsistent mix just to illustrate a point
 ```xml
 <configuration>
   <Https.Certificates>
     <DbCertificate CertificatePath="LocalMachine\MY\db_cert" />
-    <CreditCardProviderCertificate CertificatePath="LocalMachine\MY\db_cert" />
+    <CreditCardProviderCertificate.CertificatePath>LocalMachine\MY\db_cert</CreditCardProviderCertificate.CertificatePath>
   </Https.Certificates>
 </configuration>
 ```
 
+## Automatic Change Detection
+All files that read by the configuration system are monitored for changes. When a change is detected, new values are loaded and the effective value is re-calculated by applying the overrides in the various levels. Any request made to the configuration system will then receive these updated values.
+
+After a file change is detected, the configuration will wait for 5 seconds before it actually reloads the files, to prevent multiple file changes from causing repeated re-calculations.
+
+During a reload, if any file has invalid XML (or cannot be successfully parsed for any reason), then the whole reload process is aborted and the existing configuration entries (before the reload) are used, and a warning is written to the log. Another attempt is made each time more changes are detected.
+
 ## Config Objects
-Configuration entries are mapped into Config Objects - objects that represent the configuration effective values in a .NET object.
-A Config object is mapped from some root in the configuration tree. All values of configuration entries under this root are mapped into fields and properties on this object.  
-By default, it is mapped from a top-level node with same name as class name, but it is possible to map it from  another tree root, by adding a **[ConfigurationRoot]** attribute to the config object. 
+In your code you access configuration entries using config objects - strongly typed objects that are populated with values from corresponding entries. A Config object is mapped from some root in the configuration tree. All values of configuration entries under this root are mapped into fields and properties on this object. By default, it is mapped from a top-level node with same name as class name, but it is possible to map it from another tree root, by adding a **[ConfigurationRoot]** attribute to the config object. 
 
 ```csharp
-public class OrleansConfig: IConfigObject
+public class OrleansConfig : IConfigObject
 {
    public int MaxActiveThreads { get; set; }
    public string MetricsTableWriteInterval { get; set; } = "00:00:01"; // Default value
    public ZooKeeperConfig ZooKeeper { get; set; }
 }
+
 public class ZooKeeperConfig 
 {
    public string ConnectionString { get; set; }
@@ -104,7 +122,8 @@ public class ZooKeeperConfig
 ```
 > Config object example
 
-If you want to get the filled configuration object on code, you can simply include a parameter on your class' constructor:  
+If you want to get the populated configuration object, you can simply include a parameter on your class' constructor for a factory of the configuration object, in the form of a `Func<T>`:
+
 ```csharp
 public class ThreadsProvider
 {
