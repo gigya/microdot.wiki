@@ -119,3 +119,70 @@ INFO Caching has been enabled for an interface.. ConfigName=MyNamespace.ICoolSer
 ```
 INFO ServiceProxy: Calling remote service.. remoteEndpoint=localhost, remoteMethodName=GetCustomer, remotePort=5555, remoteServiceName=ICustomerService
 ```
+
+
+<p>All configuration of the Caching Proxy are currently done at the interface level, just like the Service Proxy. You can currently configure the following:</p>
+<ul>
+  <li>Enable or disable caching for the whole interface (true/false).</li>
+  <li>Specify the TTL duration (in <code>TimeSpan</code> string format).</li>
+  <li>Specify the TTL type (either absolute or sliding TTL).</li>
+</ul>
+<p>The configuration is placed under the same enclosing element as the Service Proxy configuration is placed, which is the full name of the interface. Under it, the configuration is placed inside an element called CachingPolicy (instead of the <code>RemoteHostSettings</code> element you're already familiar with). Here's an example:</p>
+
+```xml
+<configuration>
+  <MyNamespace.Inteface.ICoolService>
+    <CachingPolicy Enabled="true" Ttl="00:05:00" IsSlidingTtl="false" />
+  </MyNamespace.Inteface.ICoolService>
+</configuration>]]>
+```
+
+<p>The three attributes in the CachingPolicy element above correspond to the three items listed at the beginning of the page. The above configuration contains the default value for each configurable items, which you don't need to specify - so the above has no effect (versus no configuration) unless the values are changed.</p>
+<p> </p>
+<table>
+  <tbody>
+    <tr>
+      <th>Name</th>
+      <th>Type</th>
+      <th>Default Value</th>
+      <th colspan="1">Description</th>
+    </tr>
+    <tr>
+      <td>
+        <code>Enabled</code>
+      </td>
+      <td>
+        <code>bool</code>
+      </td>
+      <td>true</td>
+      <td colspan="1">Specifies whether caching is enabled for this interface. When changing this value when the service is running, or when the service starts up with the value as true, an <code>INFO</code> log message is written to indicate the state. When the value is <code>true</code>, it also specifies the value of the other configurable items. When disabling caching, all calls go directly to the data source and don't participate in call grouping. See the [How to use ](a) explanation about call grouping.</td>
+    </tr>
+    <tr>
+      <td>
+        <code>Ttl</code>
+      </td>
+      <td>
+        <code>TimeSpan</code>
+      </td>
+      <td>
+        <code>00:05:00</code>
+      </td>
+      <td colspan="1">Specifies the duration of the TTL in <code>TimeSpan.Parse()</code> format (default is 5 minutes). See the [Introduction and terminology](a)
+        <code>IsSlidingTtl</code>
+      </td>
+      <td>
+        <code>bool</code>
+      </td>
+      <td>
+        <code>false</code>
+      </td>
+      <td colspan="1">
+        <span>Specifies the type of the TTL. False to specify an absolute TTL (default), or true to specify a sliding TTL. See the </span>
+       [Introduction and terminology](a)
+        <span> page for an explanation about TTLs.</span>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p> </p>
+<p> </p>
