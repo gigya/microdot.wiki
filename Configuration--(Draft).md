@@ -52,9 +52,9 @@ In the following example, the configuration files are are equivalent, and repres
       <DbCertificate> 
         <CertificatePath>LocalMachine\MY\db_cert</CertificatePath>
       </DbCertificate>
-        <CreditCardProviderCertificate> 
-          <CertificatePath>LocalMachine\MY\cc_cert</CertificatePath>
-        </CreditCardProviderCertificate>
+      <CreditCardProviderCertificate> 
+        <CertificatePath>LocalMachine\MY\cc_cert</CertificatePath>
+      </CreditCardProviderCertificate>
     </Certificates>
   </Https>
 </configuration>
