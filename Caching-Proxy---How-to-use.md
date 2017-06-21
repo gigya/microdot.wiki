@@ -4,7 +4,7 @@
 </h1>
 <p>Are you aware of the dangers of cache poisoning? Do you understand the concept of memoization? Are you familiar with the subtle yet important difference between a cache key and a revoke key? Do you know in which situations you should use an absolute TTL and in which you should use a sliding TTL?</p>
 <p>
-  <strong>If you answered <em>no</em> to any of these question, please read the [Introduction and terminology](a)
+  <strong>If you answered <em>no</em> to any of these question, please read the [Introduction and terminology](https://github.com/gigya/microdot/wiki/Caching-Proxy-Introduction-and-terminology)
 
   </strong>
   <strong> page before reading this page.</strong>
