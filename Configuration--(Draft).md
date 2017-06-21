@@ -29,10 +29,10 @@ The file's location can be set by an Environment-Variable: **GIGYA_CONFIG_PATHS_
 The file is mapping a list of configuration level folders to their priority. The lower priority is considered to be the higher level.  
 ```
 [
-  {Pattern: 'D:/Microdot/Config/_Global/*.config',                             Priority:  1 },   
-  {Pattern: 'D:/Microdot/Config/_Global/Services/$(appName)/*.config',         Priority:  2 },  
-  {Pattern: 'D:/Microdot/Config/DataCenters/%DC%/*.config',                    Priority:  3 },  
-  {Pattern: 'D:/Microdot/Config/DataCenters/%DC%/Environments/%ENV%/*.config', Priority:  4 }
+  {Pattern: 'D:/Microdot/Config/_Global/*.config',									Priority:  1 },   
+  {Pattern: 'D:/Microdot/Config/_Global/Services/$(appName)/*.config',				Priority:  2 },  
+  {Pattern: 'D:/Microdot/Config/DataCenters/%DC%/*.config',							Priority:  3 },  
+  {Pattern: 'D:/Microdot/Config/DataCenters/%DC%/Environments/%ENV%/*.config',  	Priority:  4 }
 ]
 ```
 ![config paths](https://user-images.githubusercontent.com/20515114/27382889-5f43ecae-5691-11e7-9305-16e19704899e.jpg)
@@ -131,51 +131,40 @@ As shown in the example above, it is recommended that the parameter will be deco
 As long as configuration files are not changed, the Func will return the same instance of config object on each call, and its execution complexity will be O(1).
 If configuration is updated while service is running, a new instance of the object will be returned.
 
-### dictionary
+### Dictionary
 When a config object contains a property of type Dictionary, all config entries under this property-name will be mapped into this dictionary as key-value pairs.
 
-For instance, if we have this object:
+For instance, the following object
 ```csharp
-[ConfigurationRoot("MyConfig", RootStrategy.ReplaceClassNameWithPath)]
-public class MyConfigObject: IConfigObject
+[ConfigurationRoot("Https",RootStrategy.ReplaceClassNameWithPath)] // define root node on configuration tree
+public class HttpsConfiguration : IConfigObject
 {
-    public Dictionary<string, Country> Countries { get; set; }
+	public Dictionary<string, CertificateConfig> Certificates { get; set; }    
 }
 
-public class Country
+public class CertificateConfig
 {
-    public string Capital { get; set; }
-    public ulong Population { get; set; }
+	[Required]
+	public string CertificatePath { get; set; }
 }
 ```
-then this configuration file:
-```xml
-<configuration>
-    <MyConfig>
-        <Countries> 
-            <England Capital="London" Population="53100000" />
-            <France  Capital="Paris"  Population="66810000" />
-        </Countries>
-    </MyConfig>
-</configuration>
-```
-will be mapped to this object:
-
+with the configuration files above, will be mapped to this object:
 ```csharp
-new MyConfigObject
+new HttpsConfiguration
 {
-    Countries = new Dictionary<string, Country>()
+    Certificates = new Dictionary<string, CertificateConfig>()
     {
-        ["England"] = new Country {Capital="London", Population=53100000},
-        ["France"]  = new Country {Capital="Paris",  Population=66810000},
+        ["England"] = new CertificateConfig {CertificatePath="db_cert"},
+        ["France"]  = new CertificateConfig {CertificatePath="cc_cert"},
     }
 }
 ```
 
 ## /config endpoint
-When debugging a service, you may want to get its current configuration in order to check if things are not configured correctly.
-For this purpose, every Microdot service exposes a "config" endpoint, which can be called from outside of the service and will return its current config tree with all values from all levels, specifying which value is the value that is currently being used.
-In order to call the config endpoint, all you have to do is to call the service at the service's port, and add the prefix "/config". For instance, if your service is running on _localhost:4567_, you can call _http://localhost:4567/config_, and get a list of all configuration values, like this:
+When debugging a service, you may want to have its current configuration in order to check if things are not configured correctly.
+For this purpose, every Microdot service exposes a "config" endpoint, which can be called from outside service and return its current configuration tree with all values from all levels, specifying which value is the value that is currently being used.
+In order to call the config endpoint, all you have to do is to call the service at the service's port, and add the prefix "/config". For instance, if your service is running on _localhost:4567_, you can call _http://localhost:4567/config_, and get a list of all configuration values and some more runtime data.
+It will look something like this:
 
 ```
 ===   Hash of everything: 1835166307     ===
