@@ -149,40 +149,38 @@ INFO ServiceProxy: Calling remote service.. remoteEndpoint=localhost, remoteMeth
     </tr>
     <tr>
       <td>
-        <code>Enabled</code>
+        Enabled
       </td>
       <td>
-        <code>bool</code>
+        bool
       </td>
       <td>true</td>
       <td colspan="1">Specifies whether caching is enabled for this interface. When changing this value when the service is running, or when the service starts up with the value as true, an <code>INFO</code> log message is written to indicate the state. When the value is <code>true</code>, it also specifies the value of the other configurable items. When disabling caching, all calls go directly to the data source and don't participate in call grouping. See the [How to use ](a) explanation about call grouping.</td>
     </tr>
     <tr>
       <td>
-        <code>Ttl</code>
+        Ttl
       </td>
       <td>
-        <code>TimeSpan</code>
+        TimeSpan
       </td>
       <td>
-        <code>00:05:00</code>
+       00:05:00
       </td>
-      <td colspan="1">Specifies the duration of the TTL in <code>TimeSpan.Parse()</code> format (default is 5 minutes). See the [Introduction and terminology](a)
-        <code>IsSlidingTtl</code>
+      <td colspan="1">Specifies the duration of the TTL in <code>TimeSpan.Parse()</code> format (default is 5 minutes). </td>
+<tr>
+      <td>
+        IsSlidingTtl
       </td>
       <td>
-        <code>bool</code>
+        bool
       </td>
       <td>
-        <code>false</code>
+        false
       </td>
       <td colspan="1">
         <span>Specifies the type of the TTL. False to specify an absolute TTL (default), or true to specify a sliding TTL. See the </span>
-       [Introduction and terminology](a)
-        <span> page for an explanation about TTLs.</span>
       </td>
     </tr>
   </tbody>
 </table>
-<p> </p>
-<p> </p>
