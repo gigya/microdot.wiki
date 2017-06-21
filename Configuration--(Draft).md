@@ -17,7 +17,7 @@ This may be needed, for instance, if there exists some service which requires so
 
 Each configuration level inherits values from the level above it. This inheritance makes it possible to have some global configuration entries, which will contain default values for all levels, and some level-specific configurations for specific configuration entries on each level.
 
-![configuration levels](https://user-images.githubusercontent.com/20515114/27321392-bf8a994a-55a2-11e7-9bf2-f1002d01bbbf.jpg)
+![configuration levels](https://user-images.githubusercontent.com/20515114/27381849-109f5fd8-568d-11e7-99e5-78d149209a1e.jpg)
 
 ## Configuration files
 The configuration repository is stored in XML files.
