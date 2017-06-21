@@ -29,10 +29,10 @@ The file's location can be set by an Environment-Variable: **GIGYA_CONFIG_PATHS_
 The file is mapping a list of configuration level folders to their priority. The lower priority is considered to be the higher level.  
 ```
 [
-  {Pattern: 'D:/Microdot/Config/_Global/*.config',									Priority:  1 },   
-  {Pattern: 'D:/Microdot/Config/_Global/Services/$(appName)/*.config',				Priority:  2 },  
-  {Pattern: 'D:/Microdot/Config/DataCenters/%DC%/*.config',							Priority:  3 },  
-  {Pattern: 'D:/Microdot/Config/DataCenters/%DC%/Environments/%ENV%/*.config',  	Priority:  4 }
+  {Pattern: 'D:/Microdot/Config/_Global/*.config',                             Priority:  1 },   
+  {Pattern: 'D:/Microdot/Config/_Global/Services/$(appName)/*.config',         Priority:  2 },  
+  {Pattern: 'D:/Microdot/Config/DataCenters/%DC%/*.config',                    Priority:  3 },  
+  {Pattern: 'D:/Microdot/Config/DataCenters/%DC%/Environments/%ENV%/*.config', Priority:  4 }
 ]
 ```
 ![config paths](https://user-images.githubusercontent.com/20515114/27382889-5f43ecae-5691-11e7-9305-16e19704899e.jpg)
