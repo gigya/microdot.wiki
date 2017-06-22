@@ -3,8 +3,8 @@ Microdot uses environment variables as a way to determine various aspects of how
 * **`GIGYA_ENVVARS_FILE`** - This specifies the location of the `environmentVariables.json` file (see below for details). Default value: _D:\Gigya\EnvironmentVariables.json_
 * **`GIGYA_CONFIG_ROOT`** - This specifies the root folder of the configuration. All folders specified in `loadPaths.json` must be under this folder, otherwise they won't be monitored for changes. Default value: _D:\Gigya\Config_
 * **`GIGYA_CONFIG_PATHS_FILE`** - This specifies the location of the `loadPaths.json` which lists the folders where the configuration is located. Default value: _%GIGYA_CONFIG_ROOT%\loadPaths.json_
-* **DC** - _[Required]_ This specifies the datacenter where the service is deployed. Usually this is a physical location (like AWS availability zones).
-* **ENV** - _[Required]_ This specifies the deployment environment within the datacenter. It is typical to have several environments within a data center for several stages of deployment. For example: private staging, public staging, canary, production.
+* **`DC`** - _[Required]_ This specifies the datacenter where the service is deployed. Usually this is a physical location (like AWS availability zones).
+* **`ENV`** - _[Required]_ This specifies the deployment environment within the datacenter. It is typical to have several environments within a data center for several stages of deployment. For example: private staging, public staging, canary, production.
 
 ## Environment Variable File
 
