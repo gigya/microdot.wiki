@@ -106,86 +106,131 @@ After a file change is detected, the configuration will wait for 5 seconds befor
 
 During a reload, if any file has invalid XML (or cannot be successfully parsed for any reason), then the whole reload process is aborted and the existing configuration entries (before the reload) are used, and a warning is written to the log. Another attempt is made each time more changes are detected.
 
-## Config Objects
-In your code you access configuration entries using config objects - strongly typed objects that are populated with values from corresponding entries. A Config object is mapped from some root in the configuration tree. All values of configuration entries under this root are mapped into fields and properties on this object. By default, it is mapped from a top-level node with same name as class name, but it is possible to map it from another tree root, by adding a **[ConfigurationRoot]** attribute to the config object. 
+## Configuration Objects
+To access the configuration from code, you use configuration objects - strongly typed objects that are populated with values from corresponding entries. A Config object is mapped from some root in the configuration tree. All values of configuration entries under this root are mapped into fields and properties on this object. By default, it is mapped from a top-level node with same name as object's class name, but it is possible to map it from another tree root by adding a `[ConfigurationRoot]` attribute to the config object (see below).
+
+An configuration object must implement the marker interface `IConfigObject` and can optionally be decorated by a `[ConfigurationRoot]` attribute. Each public property is mapped to a configuration entry and must have a public getter and setter. You can optionally specifiy a default value which will be used if no value was specified in the configuration. The object mapping and population is done with [Json.NET](http://www.newtonsoft.com/json), so the type of the property can be any type that it can handle, including complex types. Also, you can use `[JsonProperty]` (or any other Json.NET attribute) to control the mapping of the object.
+
+Below is an example of a configuration object that has a mix of primitive and complex properties.
 
 ```csharp
-public class OrleansConfig : IConfigObject
+public class ProfileImageConfig : IConfigObject
 {
-   public int MaxActiveThreads { get; set; }
-   public string MetricsTableWriteInterval { get; set; } = "00:00:01"; // Default value
-   public ZooKeeperConfig ZooKeeper { get; set; }
+   public bool PreserveAspectRatio { get; set; } = true;
+   public string MissingImageText { get; set; } = "No Image";
+   public ImageSize MaximumImageSize { get; set; } = new ImageSize { Height = 200, Width = 200 };
+   public ImageSize MinimumImageSize { get; set; } = new ImageSize { Height = 32, Width = 32 };
 }
 
-public class ZooKeeperConfig 
+public class ImageSize
 {
-   public string ConnectionString { get; set; }
+   public int Height { get; set; }
+   public int Width { get; set; }
 }
 ```
-> Config object example
 
-If you want to get the populated configuration object, you can simply include a parameter on your class' constructor for a factory of the configuration object, in the form of a `Func<T>`:
+Given the above classes, the following XML configuration will populate some of it's fields:
+
+```xml
+<configuration>
+    <ProfileImageConfig PreserveAspectRatio="false">
+        <MinimumImageSize Height="48" />
+        <MaximumImageSize Height="120" Width="100" />
+    </ProfileImageConfig>
+</configuration>
+```
+
+And will result in the following final values in the object:
+
+![ProfileImageConfig values](https://user-images.githubusercontent.com/1709453/27428268-361f9b0c-574a-11e7-9170-68bddf151257.png)  
+<sub>_Rendered using [LINQPad](https://www.linqpad.net/)'s world-famous `.Dump()` extension method._</sub>
+
+### Getting a Configuration Object in Code
+
+Even though you can simply add your configuration object as constructor argument and dependency injection will provide you with an populated instance, you won't get any changes that are made to the configuration after you've recieved the object instance. Therefore, it is recommended that you request a `Func<T>` factory of the configuration object, and use it for each flow that requires the configuration.
+
+For example, if you have a class that renders profile images, it could look like the following:
 
 ```csharp
-public class ThreadsProvider
+public class ProfileImageRenderer
 {
-   int currentThreadsCount;
-   private Func<OrleansConfig> GetConfig { set; }
-   public ThreadsProvider(Func<OrleansConfig> getConfig) 
+   Func<ProfileImageConfig> GetConfig { get; set; }
+
+   public ProfileImageRenderer(Func<ProfileImageConfig> getConfig)
    {
-      GetConfig = getConfig;
+       GetConfig = getConfig;
    }
    
-   public Thread CreateNewThread()
+   public async Task<byte[]> Render(long userId)
    {
-      var config = GetConfig();
-      if (currentThreadsCount >= config.MaxActiveThreads)
-         throw new Exception ("Exceeded maximum number of active threads");
-      
-      /// (return a new thread)
+       var config = GetConfig();
+       
+       var originalImage = await GetUploadedProfileImage(userId);
+       
+       if (originalImage.Size.Width > config.MaximumImageSize.Width)
+       {
+           /// TODO: Reduce image size
+       }
    }
 }
 ```
-> Example of using a config object  
 
-As shown in the example above, it is recommended that the parameter will be decorated with Func<>. This will make sure that the object contains a fresh configuration.  
-As long as configuration files are not changed, the Func will return the same instance of config object on each call, and its execution complexity will be O(1).
-If configuration is updated while service is running, a new instance of the object will be returned.
+Using a `Func<T>` to return the configuration object has always provides the most recent configuration, but is optimized for the case when nothing changes and will return the same object in that case. While the configuration may change during execution of the `Render` method, the retrieved object won't be changed thus providing internal consistency withing the object (known as _object tearing_). The next time the `Func<T>` is called, it will return a new instance of the object with the updated configuration. Note that because we reuse the same object for multiple calls to `Func<T>` in which the configuration hasn't changed, you should never mutate the returned object because that will affect all other parts of the code which user the configuration.
 
-### Dictionary
-When a config object contains a property of type Dictionary, all config entries under this property-name will be mapped into this dictionary as key-value pairs.
+### Dictionary Properties
+Sometimes you need to store a collection of complex objects in your configuration, which is where dictionary properties on configuration objects can be of great help.
+When you define a property that has with a type of `IDictionary<TKey, TValue>` where `TKey` is `string`, all configuration entries under this entry with the property's name will be mapped into this dictionary as key-value pairs.
 
-For instance, the following object
+Example:
+
 ```csharp
-[ConfigurationRoot("Https",RootStrategy.ReplaceClassNameWithPath)] // define root node on configuration tree
-public class HttpsConfiguration : IConfigObject
+public class DatabaseConfig : IConfigObject
 {
-	public Dictionary<string, CertificateConfig> Certificates { get; set; }    
+	public int MaxAllowedConnections { get; set; } = 100;
+    public TimeSpan ConnectionTimeout { get; set; } = TimeSpan.FromMinutes(2);
+	public Dictionary<string, DatabaseConnection> Connections { get; set; }    
 }
 
-public class CertificateConfig
+public class DatabaseConnection
 {
-	[Required]
-	public string CertificatePath { get; set; }
-}
-```
-with the configuration files above, will be mapped to this object:
-```csharp
-new HttpsConfiguration
-{
-    Certificates = new Dictionary<string, CertificateConfig>()
-    {
-        ["DbCertificate"] = new CertificateConfig {CertificatePath="db_cert"},
-        ["CreditCardProviderCertificate"]  = new CertificateConfig {CertificatePath="cc_cert"},
-    }
+	public string HostName { get; set; }
+    public int Port { get; set; } = 7777;
+    public string Username { get; set; }
+    public string Password { get; set; }
+    public string DatabaseName { get; set; }
 }
 ```
 
-## /config endpoint
-When debugging a service, you may want to have its current configuration in order to check if things are not configured correctly.  
-For this purpose, every Microdot service exposes a "config" endpoint, which can be called from outside service and return its current configuration tree with all values from all levels, specifying which value is the value that is currently being used.  
-In order to call the config endpoint, all you have to do is to call the service at the service's port, and add the prefix "/config". For instance, if your service is running on _localhost:4567_, you can call _http://localhost:4567/config_, and get a list of all configuration values and some more runtime data.  
-It will look something like this:
+In the following configuration, _ConnectionTimeout_ is changed from the default 2 minutes to 30 seconds, and two connections are defined:
+
+```xml
+<configuration>
+    <DatabaseConfig ConnectionTimeout="00:00:30">
+        <Connections>
+        	<Storefront HostName="db1" Username="MyAppUser" Password="MyAppPassword" />
+        	<Audit HostName="auditdb" Username="MyAppUser" Password="MyAppPassword" DatabaseName="Audit" />
+        </Connections>
+    </DatabaseConfig>
+</configuration>
+```
+
+### ConfigurationRootAttribute
+
+TODO: Explain use cases and different option for using `[ConfigurationRoot]` on config objects.
+
+### Validation Attributes
+
+TODO: Explain how and when the validation happens, link to article the explains the validation system, talk about it being recursive, talk about what happens when validation fails (on startup, during config update).
+
+## Encryption
+
+TODO: Explain how to plug in an encryption provider and how to specify encrypted strings in configuration.
+
+## Configuration Endpoint
+When debugging a service, you may want to view its current configuration in order to check if things are configured correctly.  
+For this purpose, every Microdot service exposes a configuration endpoint, which can be called from outside service and return its current configuration tree with all values from all levels, specifying which value is the value that is currently being used. In order to call the config endpoint, call the service at the service's port at url of `/config`.  
+
+For example, if your service is running on `localhost:4567`, you can call `http://localhost:4567/config`, and get a list of all configuration values and some more runtime data in plain text. It will look something like this:
 
 ```
 ===   Hash of everything: 1835166307     ===
@@ -231,3 +276,5 @@ logging.ClassLogLevel.Enabled = "false" [d:\gigya\config\_global\general.config]
 Logging.ExcludeParams = "false" [d:\gigya\config\_global\general.config] [USED]
 ...
 ```
+
+If you want this information in JSON format, you can call the url `/config?format=json` instead.
