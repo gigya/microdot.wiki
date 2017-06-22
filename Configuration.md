@@ -10,9 +10,10 @@ A configuration entry is a point in the configuration repository where some spec
 </configuration>
 ```
 
-As is the nature of XML, all entries sit in a tree-like structure. The keys are a flattened representation of the path leading to the entry. Each configuration entry is a leaf on the tree, and has a parent entry, which in turn can have its own parent entry, which finally will lead to the tree's root, `<configuration>` (which is always excluded from the entry's key). XML elements and attributes are treated equally (except attributes cannot have child entries), so a an entry's value can either be a attribute's value (`Key="value"`) or an element's content (`<Key>value</Key>`) or any mix of the two.
+As is the nature of XML, all entries sit in a tree-like structure. The keys are a flattened representation of the path leading to the entry. Each configuration entry is a leaf on the tree, and has a parent entry, which in turn can have its own parent entry, which finally will lead to the tree's root, `<configuration>` (which is always excluded from the entry's key). XML elements and attributes are treated equally (except attributes cannot have child entries), so a an entry's value can either be an attribute's value (`Key="value"`) or an element's content (`<Key>value</Key>`) or any mix of the two.
 
-![configuration tree](https://user-images.githubusercontent.com/20515114/27336652-e9f94a56-55d8-11e7-967a-4e9840dcdc28.jpg)
+![configuration tree](https://user-images.githubusercontent.com/20515114/27336652-e9f94a56-55d8-11e7-967a-4e9840dcdc28.jpg)  
+> Example of a configuration tree
 
 ## Configuration levels
 A configuration level is a set of configuration values, which should take effect for services which are running under the specific level.  
@@ -22,7 +23,7 @@ It is possible to define different values for the same key at different levels. 
 
 Each configuration level inherits values from the level above it, and possibly overrides them. This inheritance makes it possible to have some global configuration entries, which will contain default values for all levels, and some level-specific configurations for specific configuration entries on each level. A service will only see the the configuration after all the levels applied, which is the effective configuration.
 
-![configuration levels](https://user-images.githubusercontent.com/20515114/27381849-109f5fd8-568d-11e7-99e5-78d149209a1e.jpg)
+![configuration levels](https://user-images.githubusercontent.com/20515114/27419638-bdf12764-572a-11e7-8c8c-41cc18faa96e.jpg)
 
 ## Configuration files
 The configuration repository is stored in XML files.
