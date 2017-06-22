@@ -175,8 +175,8 @@ new HttpsConfiguration
 {
     Certificates = new Dictionary<string, CertificateConfig>()
     {
-        ["England"] = new CertificateConfig {CertificatePath="db_cert"},
-        ["France"]  = new CertificateConfig {CertificatePath="cc_cert"},
+        ["DbCertificate"] = new CertificateConfig {CertificatePath="db_cert"},
+        ["CreditCardProviderCertificate"]  = new CertificateConfig {CertificatePath="cc_cert"},
     }
 }
 ```
