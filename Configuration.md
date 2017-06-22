@@ -23,7 +23,7 @@ It is possible to define different values for the same key at different levels. 
 
 Each configuration level inherits values from the level above it, and possibly overrides them. This inheritance makes it possible to have some global configuration entries, which will contain default values for all levels, and some level-specific configurations for specific configuration entries on each level. A service will only see the the configuration after all the levels applied, which is the effective configuration.
 
-![configuration levels](https://user-images.githubusercontent.com/20515114/27419638-bdf12764-572a-11e7-8c8c-41cc18faa96e.jpg)
+![configuration levels](https://user-images.githubusercontent.com/20515114/27419710-06ffa9ee-572b-11e7-8f03-ee1c95f47e77.jpg)
 
 ## Configuration files
 The configuration repository is stored in XML files.
