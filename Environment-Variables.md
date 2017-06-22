@@ -23,3 +23,5 @@ Example `environmentVariables.json` file:
     "GIGYA_CONFIG_ROOT": "C:\\microdot\\config\\"
 }
 ```
+
+After editing this file, you can start a debugging session and the changes will take effect.
