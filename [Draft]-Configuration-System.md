@@ -225,15 +225,18 @@ TODO: Explain how and when the validation happens, link to article the explains 
 ## Encryption
 
 Microdot supports encrypted values on configuration files. 
-The encrypted text should be decorated with $enc(), for example: 
+The encrypted text should be decorated with ```$enc()```, for example: 
 ```xml
-   <ConnectionString>$enc(==Tohoioso_oIoso_oAono_oEonocoroyopotoeodo_oToeoxoto==)</ConnectionString>
+<ConnectionString>$enc(==Tohoioso_oIoso_oAono_oEonocoroyopotoeodo_oToeoxoto==)</ConnectionString>
 ```
 Microdot does not contain default encryption implementation.
 In order to implement your encryption method, you need to set value to two static fields. For example:
 ```csharp
-    ConfigItem.ConfigDecryptor = x => x.Replace("o","").Replace("_"," ");
-    ConfigItem.IsValidEncryptedStringFormat = x => x.StartsWith("==") && x.EndsWith("==");
+public void SetEncryptor()
+{
+  ConfigItem.ConfigDecryptor = x => x.Replace("o","").Replace("_"," ");
+  ConfigItem.IsValidEncryptedStringFormat = x => x.StartsWith("==") && x.EndsWith("==");
+}
 ```
 
 ## Configuration Endpoint
