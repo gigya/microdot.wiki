@@ -225,10 +225,16 @@ TODO: Explain how and when the validation happens, link to article the explains 
 ## Encryption
 
 Microdot supports encrypted values on configuration files. 
-The encrypted text should be decorated with $enc(), for example: $enc(==Txhxixsx_xIxsx_xAxnx_xExnxcxrxyxpxtxexdx_xTxexxxtx==)
-
-
-TODO: Explain how to plug in an encryption provider and how to specify encrypted strings in configuration.
+The encrypted text should be decorated with $enc(), for example: 
+```xml
+   <ConnectionString>$enc(==Tohoioso_oIoso_oAono_oEonocoroyopotoeodo_oToeoxoto==)</ConnectionString>
+```
+Microdot does not contain default encryption implementation.
+In order to implement your encryption method, you need to set value to two static fields. For example:
+```csharp
+    ConfigItem.ConfigDecryptor = x => x.Replace("o","").Replace("_"," ");
+    ConfigItem.IsValidEncryptedStringFormat = x => x.StartsWith("==") && x.EndsWith("==");
+```
 
 ## Configuration Endpoint
 When debugging a service, you may want to view its current configuration in order to check if things are configured correctly. For this purpose, every Microdot service exposes a configuration endpoint, which can be called from outside service and return its current configuration tree with all values from all levels, specifying which value is the value that is currently being used. In order to call the config endpoint, call the service at the service's port at url of `/config`.  
