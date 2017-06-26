@@ -175,7 +175,7 @@ public class ProfileImageRenderer
 }
 ```
 
-Using a `Func<T>` to return the configuration object has always provides the most recent configuration, but is optimized for the case when nothing changes and will return the same object in that case. While the configuration may change during execution of the `Render` method, the retrieved object won't be changed thus providing internal consistency withing the object (known as _object tearing_). The next time the `Func<T>` is called, it will return a new instance of the object with the updated configuration. Note that because we reuse the same object for multiple calls to `Func<T>` in which the configuration hasn't changed, you should never mutate the returned object because that will affect all other parts of the code which user the configuration.
+Using a `Func<T>` to return the configuration object has always provides the most recent configuration, but is optimized for the case when nothing changes and will return the same object in that case. While the configuration may change during execution of the `Render` method, the retrieved object won't be changed thus providing internal consistency withing the object (known as _object tearing_). The next time the `Func<T>` is called, it will return a new instance of the object with the updated configuration. Note that because we reuse the same object for multiple calls to `Func<T>` in which the configuration hasn't changed, you should never mutate the returned object because that will affect all other parts of the code which use the configuration.
 
 ### Dictionary Properties
 Sometimes you need to store a collection of complex objects in your configuration, which is where dictionary properties on configuration objects can be of great help.
@@ -223,6 +223,10 @@ TODO: Explain use cases and different option for using `[ConfigurationRoot]` on 
 TODO: Explain how and when the validation happens, link to article the explains the validation system, talk about it being recursive, talk about what happens when validation fails (on startup, during config update).
 
 ## Encryption
+
+Microdot supports encrypted values on configuration files. 
+The encrypted text should be decorated with $enc(), for example: $enc(==Txhxixsx_xIxsx_xAxnx_xExnxcxrxyxpxtxexdx_xTxexxxtx==)
+
 
 TODO: Explain how to plug in an encryption provider and how to specify encrypted strings in configuration.
 
