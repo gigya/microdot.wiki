@@ -186,14 +186,14 @@ Example:
 ```csharp
 public class DatabaseConfig : IConfigObject
 {
-	public int MaxAllowedConnections { get; set; } = 100;
-    public TimeSpan ConnectionTimeout { get; set; } = TimeSpan.FromMinutes(2);
-	public Dictionary<string, DatabaseConnection> Connections { get; set; }    
+   public int MaxAllowedConnections { get; set; } = 100;
+   public TimeSpan ConnectionTimeout { get; set; } = TimeSpan.FromMinutes(2);
+   public Dictionary<string, DatabaseConnection> Connections { get; set; }    
 }
 
 public class DatabaseConnection
 {
-	public string HostName { get; set; }
+    public string HostName { get; set; }
     public int Port { get; set; } = 7777;
     public string Username { get; set; }
     public string Password { get; set; }
@@ -216,7 +216,47 @@ In the following configuration, _ConnectionTimeout_ is changed from the default 
 
 ### ConfigurationRootAttribute
 
-TODO: Explain use cases and different option for using `[ConfigurationRoot]` on config objects.
+Configuration objects can be created from any arbitrary point in XML file, right now three strategies are supported, the default one is to map configuration Class to node under XML root with same name this the strategy that was used in the example in the previous section.
+
+In addition we have two more that are controlled via ```ConfigurationRootAttribute``` that can be placed on the class definition of configuration object.
+
+It accepts value of the following enum:
+
+```csharp
+  public enum RootStrategy
+  {
+    AppendClassNameToPath,
+    ReplaceClassNameWithPath,
+  }
+```
+
+```ReplaceClassNameWithPath``` - is used if you want to point to any arbitrary point in XML tree.
+```AppendClassNameToPath``` - is used when you want to use class name with arbitrary prefix in the tree.
+
+So if XML in example above would be wrapped with additional element like this:
+ 
+```xml
+<configuration>
+**  <Databases>**
+    <DatabaseConfig ConnectionTimeout="00:00:30">
+        <Connections>
+        	<Storefront HostName="db1" Username="MyAppUser" Password="MyAppPassword" />
+        	<Audit HostName="auditdb" Username="MyAppUser" Password="MyAppPassword" DatabaseName="Audit" />
+        </Connections>
+**    </DatabaseConfig>**
+  </Databases>
+</configuration>
+```
+
+You can use attribute to map DatabaseConfig to the correct point in XML tree in two ways:
+
+```csharp
+[ConfigurationRoot("Databases.DatabaseConfig", RootStrategy.ReplaceClassNameWithPath)]
+public class DatabaseConfig : IConfigObject
+
+[ConfigurationRoot("Databases", RootStrategy.AppendClassNameToPath)]
+public class DatabaseConfig : IConfigObject
+```
 
 ### Validation Attributes
 
