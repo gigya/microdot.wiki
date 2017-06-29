@@ -266,11 +266,14 @@ TODO: Explain how and when the validation happens, link to article the explains 
 
 Microdot supports encrypted values on configuration files. 
 The encrypted text should be decorated with ```$enc()```, for example: 
+
 ```xml
 <ConnectionString>$enc(==Tohoioso_oIoso_oAono_oEonocoroyopotoeodo_oToeoxoto==)</ConnectionString>
 ```
+
 Microdot does not contain default encryption implementation.
 In order to implement your encryption method, you need to set value of two static fields. For example:
+
 ```csharp
 public void SetEncryptor()
 {
