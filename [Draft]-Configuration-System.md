@@ -237,13 +237,13 @@ So if XML in example above would be wrapped with additional element like this:
  
 ```xml
 <configuration>
-**  <Databases>**
+  <Databases>
     <DatabaseConfig ConnectionTimeout="00:00:30">
         <Connections>
         	<Storefront HostName="db1" Username="MyAppUser" Password="MyAppPassword" />
         	<Audit HostName="auditdb" Username="MyAppUser" Password="MyAppPassword" DatabaseName="Audit" />
         </Connections>
-**    </DatabaseConfig>**
+    </DatabaseConfig>
   </Databases>
 </configuration>
 ```
