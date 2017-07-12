@@ -12,7 +12,7 @@ Class diagram describing the main classes in the solution, to what project they 
 ## Using Paket
 [Paket](https://fsprojects.github.io/Paket/) is an alternative to Microsoft's NuGet Package Manager which makes managing NuGets much easier. It allows specifying packages at the solution level instead of the project level, which keeps version synchronized (no more package consolidation).
 
-1. Please follow the fours steps outlined in the **Downloading Paket and its Bootstrapper**
+1. Please follow the four steps outlined in the **Downloading Paket and its Bootstrapper**
  section of the [Getting Started](https://fsprojects.github.io/Paket/getting-started.html) guide. You should end up with a `.paket` folder under your solution folder that contains `paket.exe`.
 1. Create an empty `paket.dependencies` file in the root of your solution. The is the solution-wide equivalent of `packages.config` - you will specify any package you consume here. You can add this file to your solution so you can easily edit it from within Visual Studio.
 1. Add the following text to the [`paket.dependencies`](https://fsprojects.github.io/Paket/dependencies-file.html) file:
