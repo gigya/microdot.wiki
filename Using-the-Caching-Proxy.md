@@ -33,7 +33,7 @@ This has the advantage of making less requests to the data source and not having
 
 ## How can I specify the TTL, or disable caching altogether?
 
-[Configuring service discovery options](!) page for information about that.
+See the [[[Configuring service discovery]] page for information about that.
 
 # How do I know it's working?
 
