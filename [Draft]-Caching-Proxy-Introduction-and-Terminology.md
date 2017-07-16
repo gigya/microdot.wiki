@@ -53,63 +53,45 @@ The disadvantages are:
 * Complexity: The cache must maintain an exhaustive list of revoke keys for all dependencies in the item's hierarchy (which lead to increased memory usage).
 * High coupling: revocation of any entity is dependent on the availability of revocation notifications for all of its hierarchy, so each entity must carry all its accumulated revoke keys and pass it on to any derived revocable data.
 
-> The Caching Proxy uses Revoke key accumulation.
+> The Caching Proxy uses revoke key accumulation.
 
-<h1>Usage patterns</h1>
-<p>There are two main ways to use a cache from your code - explicitly or implicitly. Explicitly use mean changing your code to incorporate a cache. Implicit use means caching is added without changing your code.</p>
-<h2>Explicit use</h2>
-<p>Explicit use of a cache entails using some component that provides the features described above. The simplest class to use is a <code>
-    <a href="https://msdn.microsoft.com/en-us/library/dd287191.aspx">ConcurrentDictionary&lt;TKey, TValue&gt;</a>
-  </code> as it provides the basic need to store and retrieve items by their cache keys, but that's about it. It has no way to deal with stale/cold data, memory limits or revocation.</p>
-<p>The <a href="https://msdn.microsoft.com/en-us/library/system.runtime.caching.memorycache.aspx">
-    <code>MemoryCache</code> </a>class introduced in version 4.0 of the .NET Framework provides a more complete set of features. It supports both absolute and sliding TTL (but not both for the same item), limiting the cache memory footprint (including eviction priorities), revocation mechanisms with built-in support for automatic revocation notification from the file system and from SQL Server, and the ability to extend it to any revocation source (with support for cascading revokes). It is configurable through <code>app.config</code>.</p>
-<p>Another such component is our in-house <a href="http://build1:8090/Infrastructure/html/26901057-0941-b1a3-90b8-83ec0d3d92ab.htm">
-    <code>AsyncStorage</code> </a>class (or the <code>Storage</code> class in the legacy project), which provides a multi-level cache (where some levels can be external and distributed) with both absolute and sliding TTL (and combined), transparent retrieval from the data source (in case the item is not in the cache) and distributed and cross-machine reliable revocation system (with support for cascading revokes). It is configurable through <code>DynamicAppSettings</code>.</p>
-<p>All of these are examples of explicit caches. You add must add code to create the cache, create the cache key and the revoke key, add the item and keys to the cache, retrieve items from cache, remove items from it (in certain cases), and provide code to facilitate it to access your own data sources. You are aware you're using a cache, and your code reflects it. This is the most common use of caches, it's easy to understand and use, but also error prone. If you don't construct the keys correctly, if you forget to remove a cache item, if you access the data source directly for some reason, it will lead to either an under-performing application or an outright incorrect one.</p>
+## Usage patterns
+There are two main ways to use a cache from your code - explicitly or implicitly. Explicitly use mean changing your code to incorporate a cache. Implicit use means caching is added without changing your code, or only with minor changes (e.g. metadata/attributes).
 
-    <p>Internally, the Caching Proxy uses a <code>MemoryCache</code> to store data. Nevertheless, it is not used explicitly.</p>
+### Explicit use
+Explicit use of a cache means using some component that provides the features described above. The simplest class to use is a [`ConcurrentDictionary<TKey, TValue>`](https://msdn.microsoft.com/en-us/library/dd287191.aspx) as it provides the basic need to store and retrieve items by their cache keys, but that's about it. It has no way to deal with eviction (stale/cold data, memory limits) or revocation.
 
-<h2>Implicit use</h2>
-<p>Implicit use of caches doesn't entail modification of your code, or even being aware that a cache is used. A cache is automatically inserted between you and the data source without any doing on your part, providing performance gains without introducing additional complexity in your application. A common example of that is the file-system cache. When requesting a file residing on a storage device (e.g. hard drive), the operating system will automatically cache the data it read from the device, and the next time your application requests the same file, it will be returned from the cache. The existence or absence of the cache doesn't affect the semantics or functionality of your application, only its performance.</p>
-<h1>Memoization</h1>
-<p>One common pattern of implicitly using a cache is called <strong>memoization</strong> (not <em>memo<strong>
-      <u>r</u>
-    </strong>ization</em>, though both <span style="color: rgb(37,37,37);">derive from </span>Latin<span style="color: rgb(37,37,37);"> </span>
-  <em>memorandum</em>
-  <span style="color: rgb(37,37,37);">, "to be remembered", better known as simply <em>memo</em>). Memoization caches the results of function calls, or method calls in object-oriented languages. It intercepts calls to methods, and returns a result that's stored in the cache instead of running the actual method, in case of a cache hit. When there's a cache miss, it calls the original data source, the method itself. Every call to a method in every combination of different arguments to the method is stored separately, so you'll only get a cached result if you call the same method with the same arguments more than once.</span>
-</p>
-<h2>
-  <span style="color: rgb(37,37,37);">Pure functions</span>
-</h2>
-<p>
-  <span style="color: rgb(37,37,37);">Some programming languages (e.g. <a href="https://common-lisp.net/">Common Lisp</a>) support memoization natively, especially functional programming languages which require functions to be pure, which means they always return the same value given the same arguments, having no dependencies on external state which might change (such as the file system, network, computer clock, or any other input that's not in the function arguments), nor does it make any such changes (called <strong>side effects</strong>). <strong>Pure functions</strong> are the best candidates for memoization since their values are guaranteed to never become stale, since they don't change. This removes the need for absolute TTL and for any revocation mechanism, which makes memoization of pure function much simpler. Memoization can be done for non-pure functions, but requires is more sensitive to staleness since you don't expect a function call to ever return data, especially if you aren't even aware that memoization is taking place. This is why a good revocation mechanism is critical when memoizing non-pure functions.</span>
-</p>
+The [`MemoryCache`](https://msdn.microsoft.com/en-us/library/system.runtime.caching.memorycache.aspx) class introduced in version 4.0 of the .NET Framework provides a more complete set of features. It supports both absolute and sliding TTL (but not both for the same item), limiting the cache memory footprint (including eviction priorities), revocation mechanisms with built-in support for automatic revocation notification from the file system and from SQL Server, and the ability to extend it to any revocation source (with support for cascading revokes). It is configurable through `app.config`.
 
->     <p>In version 4.0 of the .NET Framework, the <a href="https://msdn.microsoft.com/en-us/library/system.diagnostics.contracts.pureattribute.aspx">
->         <code>PureAttribute</code> </a>was added (as part of <a href="https://github.com/Microsoft/CodeContracts">Code Contracts</a>), which can decorate a method denoting that it is pure. The Caching Proxy currently does not detect this attribute, and so no special handling of it is performed (such as not requiring revoke keys to be specified).</p>
+These are examples of explicit caches. You add must add code to create the cache, create the cache key and the revoke key, add the item and keys to the cache, retrieve items from cache, remove items from it (in certain cases), and provide code to facilitate it to access your own data sources. You're clearly aware you're using a cache, and your code reflects it. This is the most common use of caches, it's easy to understand and use, very powerful and customizable, but also error prone. If you don't construct the keys correctly, if you forget to remove a cache item, if you access the data source directly for some reason, it will lead to either an under-performing application or an outright incorrect one.
 
-<h2>
-  <span style="color: rgb(37,37,37);">Cache key in memoization</span>
-</h2>
-<p>
-  <span style="color: rgb(37,37,37);">In any implicitly used cache in general, and in memoization specifically, the user never constructs and provides a cache key. Therefore a cache key must be automatically generated. For file system cache, for example, the cache key is the full path and name of the file. For memoization, it is the combination of an identifier of the method (if method overloading is supported, then an identifier for that specific overload) in addition to the arguments that were passed to the method. Unlike with explicitly used caches, in memoization the cache key has no relation to the actual data being cached. The revoke key, however, stays the same and must represent a way to revoke specific entities from the cache, therefore it usually identifies the entity (or with multi-level revokes, the parent or hierarchy as well).</span>
-</p>
-<h2>
-  <span style="color: rgb(37,37,37);">Cache poisoning</span>
-</h2>
-<p>
-  <span style="color: rgb(37,37,37);">When memoization is used in functional languages, it mostly stores <strong>immutable data </strong>(a data structure that once constructed cannot be modified), which is the only type of data structure that's usually allowed in most functional languages. In non-functional or multi-paradigm languages (such as C#), data structures are usually mutable unless specified otherwise. Immutable data is the best fit for memoization since there is no risk of modifying the data structure stored in it, therefore you are guaranteed to always get the exact data originally returned from the data source. But when it stores mutable data, specifically an object (where it has reference-type semantics), then you are able to modify the data that's stored in the cache. This modified data may then be returned in future calls to the same method and arguments, which is unexpected and can change the correctness of a program when memoization is introduced. This issue is called <strong>cache poisoning</strong>, and luckily there are a number of different ways to mitigate it.</span>
-</p>
+> Internally, the Caching Proxy uses a `MemoryCache` to store data. Nevertheless, it is not used explicitly.
 
->     <p>The Service Proxy does not currently implement any of the solutions described below, therefore it is susceptible to cache poisoning. It is recommended you return only immutable types from memoized methods. If that's not possible, you should take extra precaution not to modify objects returned from a memoized method.</p>
+### Implicit use
+Implicit use of caches require little or no modification of your code, or even being aware that a cache is used. A cache is automatically inserted between you and the data source, providing performance gains without introducing additional complexity in your application. A common example of that is the file-system cache. When requesting a file residing on a storage device (e.g. hard drive), the operating system will automatically cache the data read from the device, and the next time your application requests the same file, it will be returned from the cache. The existence or absence of the cache doesn't affect the semantics or functionality of your application, only its performance.
 
-<h3>
-  <span style="color: rgb(37,37,37);">Enforcing immutability</span>
-</h3>
-<p>Using this technique you only allow immutable data to be returned by memoized methods, just like in functional programming languages. This can be done either at runtime (e.g. using reflection to determine if an object returned by a memoized method is immutable and throwing an exception if it is), or at compile type using a language feature that only allows immutable type (C# doesn't have such a feature yet) or via static analysis (e.g. Roslyn analyzer). The downside is that any mutable type that is returned by a method that you want to memoize must be made immutable before it can be used, which requires code changes that implicit caching tries to avoid.</p>
-<h3>
-  <span style="color: rgb(37,37,37);">Cloning</span>
-</h3>
+## Memoization
+One common pattern of using an implicit-use cache is called **memoization** (not *memo**r**ization*). Memoization caches the results of function calls, or method calls in object-oriented languages. It intercepts calls to methods and returns a result that's stored in the cache instead of running the actual method, in case of a cache hit. When there's a cache miss, it calls the original data source, the method itself. Every call to a method in every combination of different arguments to the method is stored separately, so you'll only get a cached result if you call the same method with the same arguments more than once.
+
+### Pure functions
+Some programming languages (e.g. [Common Lisp](https://common-lisp.net/)) support memoization natively, especially functional programming languages which require functions to be pure, which means they always return the same value given the same arguments, having no dependencies on external state which might change (such as the file system, network, computer clock, or any other input that's not in the function arguments), nor does it make any such changes (called *side effects*). Pure functions are the best candidates for memoization since their values are guaranteed to never become stale, as they don't change. This removes the need for absolute TTL and for any revocation mechanism, which makes memoization of pure function much simpler. Memoization can be done for non-pure functions but is more sensitive to staleness since you don't expect a function call to ever return stale data, especially if you aren't even aware that memoization is taking place. A revocation mechanism greatly reduces or eliminates staleness when memoizing non-pure functions.
+
+In version 4.0 of the .NET Framework, the [`PureAttribute`](https://msdn.microsoft.com/en-us/library/system.diagnostics.contracts.pureattribute.aspx) was added (as part of [Code Contracts](https://github.com/Microsoft/CodeContracts)), which can decorate a method denoting that it is pure. The Caching Proxy currently does not detect this attribute, and so no special handling of it is performed (such as disabling TTLs).
+
+### Cache key in memoization
+In implicitly used caches in general, and in memoization specifically, the user never constructs and provides a cache key. Instead, it is automatically generated. For file system cache, for example, the cache key is the full path and name of the file. For memoization, it is the combination of an identifier of the method (if method overloading is supported, then an identifier for that specific overload) in addition to the arguments that were passed to the method. Unlike with explicitly used caches, in memoization the cache key has no relation to the actual data being cached. The revoke keys, however, stay the same and must represent a way to revoke specific entities from the cache, therefore they usually identify the entity (or with multi-level revokes, the parent or hierarchy as well).
+
+## Cache corruption
+When memoization is used in functional languages, it mostly stores **immutable data** (a data structure that once constructed cannot be modified), which is the only type of data structure that's usually allowed in most functional languages. In non-functional or multi-paradigm languages (such as C#), data structures are usually mutable unless specified otherwise. Immutable data is the best fit for memoization since there is no risk of modifying the data structure stored in it, therefore you are guaranteed to always get the exact data originally returned from the data source. But when the cache stores mutable data, specifically an object (where it has reference-type semantics), then you are able to modify the data that's stored in the cache. This modified data may then be returned in future calls to the same method and arguments, which is unexpected and can change the correctness of a program when memoization is introduced. This issue is called **cache corruption**, and there are a number of different ways to mitigate it.
+
+> The Service Proxy does not currently implement any of the solutions described below, therefore it is susceptible to cache corruption. It is recommended you return only immutable types from cached methods. If that's not possible, you should take extra precaution not to modify objects returned from a cached method.
+
+### Enforcing immutability
+
+Using this technique you only allow immutable data to be returned by memoized methods, just like in functional programming languages. This can be done either at runtime (e.g. using reflection to determine if an object returned by a memoized method is immutable and throwing an exception if it is), or at compile type using a language feature that only allows immutable type (C# doesn't have such a feature yet) or via static analysis (e.g. Roslyn analyzer). The downside is that any mutable type that is returned by a method that you want to memoize must be made immutable before it can be used, which requires code changes that implicit caching tries to avoid.
+
+### Cloning
+
 <p>
   <span style="color: rgb(37,37,37);">A new copy of the cached data is returned for every cache hit. The original copy is kept in the cache and is never given to any method caller. Since each caller that hits the cache gets a separate copy of the data, modification of it are allowed since they cannot affect other callers. This provides isolation without requiring code modification. The disadvantage is that deep-cloning an object has a performance cost depending on the object size and complexity, but it's usually minor.</span>
 </p>
