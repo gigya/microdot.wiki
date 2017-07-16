@@ -2,7 +2,7 @@ The caching proxy is a component that improves performance by caching results of
 
 * This article explains the basics of caching, TTL, invalidation, revocation and explains all the terms used throughout the documentation of the Caching Proxy. It is recommended you read (or at least scan) this page before continuing to the next sections.
 * [[Using the Caching Proxy]] explains what you need to do in order to start using the Caching Proxy in your application, including how to use the Caching proxy with components other than the Service Proxy..
-* [[Configuring service discovery]] includes caching-related configurable items, and how it looks in XML.
+* [[Configuring Service Discovery]] includes caching-related configurable items, and how it looks in XML.
 
 ## What is caching?
 Caching allows frequently accessed data to be retrieved quickly, without having to request it from the original **data source** (e.g. remote service, database, or expensive computation). Instead of contacting the data source directly, you first try to retrieve it from the cache. If it's present in the cache (called a **cache hit**), you've managed to retrieve the required data while avoiding the expensive call to the data source. If it isn't there (called a **cache miss**), you contact the data source and then store the result in the cache so that future attempts result in a cache hit.
