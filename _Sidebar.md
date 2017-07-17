@@ -1,21 +1,21 @@
 [[Home]]  
 
-# General
+### General
 * [[Building Your First Microdot Service]]
 * [[Contribution Guide]]
 
-# Hosting
+### Hosting
 * [[Environment Variables]]
 
-# Configuration
+### Configuration
 * [[Repository|Configuration Repository]]
 * [[Objects|Configuration Objects]]
 * [[Endpoint|Configuration Endpoint]]
 
-# Caching Proxy
+### Caching Proxy
 * [[Introduction and Terminology|Caching Proxy: Introduction and Terminology]]
 * [[Getting Started|Caching Proxy: Getting Started]]
 * [[Features|Caching Proxy: Features]]
 
-# Service Discovery
+### Service Discovery
 * [[Configuring|Service Discovery: Configuration]]
