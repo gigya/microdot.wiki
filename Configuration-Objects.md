@@ -143,10 +143,10 @@ You can use attribute to map DatabaseConfig to the correct point in XML tree in 
 
 ```csharp
 [ConfigurationRoot("Databases.DatabaseConfig", RootStrategy.ReplaceClassNameWithPath)]
-public class DatabaseConfig : IConfigObject
+public class DatabaseConfig : IConfigObject { }
 
 [ConfigurationRoot("Databases", RootStrategy.AppendClassNameToPath)]
-public class DatabaseConfig : IConfigObject
+public class DatabaseConfig : IConfigObject { }
 ```
 
 ### Validation Attributes
