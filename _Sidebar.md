@@ -1,4 +1,4 @@
-[[Home]]  
+* [[Home]]  
 
 ### General
 * [[Building Your First Microdot Service]]
