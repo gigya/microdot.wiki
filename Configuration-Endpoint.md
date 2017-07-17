@@ -41,7 +41,7 @@ OSVersion                     = Microsoft Windows NT 6.1.7601 Service Pack 1
 ===   Configuration Entries (hash -1568813744)   ===
 
 Log.MaxQueuedLoggingEvents = "1000" [d:\gigya\config\eu\general.config] [UNUSED]
-                       ~~~> "5000" [d:\gigya\config\_global\general.config] [USED]
+                        ~~~> "5000" [d:\gigya\config\_global\general.config] [USED]
 logging.ClassLogLevel.Enabled = "false" [d:\gigya\config\_global\general.config] [USED]
 Logging.ExcludeParams = "false" [d:\gigya\config\_global\general.config] [USED]
 ...
