@@ -7,12 +7,15 @@
 # Hosting
 * [[Environment Variables]]
 
+# Configuration
+* [[Repository|Configuration Repository]]
+* [[Objects|Configuration Objects]]
+* [[Endpoint|Configuration Endpoint]]
+
 # Caching Proxy
 * [[Introduction and Terminology|Caching Proxy: Introduction and Terminology]]
 * [[Getting Started|Caching Proxy: Getting Started]]
 * [[Features|Caching Proxy: Features]]
 
-# Configuration
-* [[Repository|Configuration Repository]]
-* [[Objects|Configuration Objects]]
-* [[Endpoint|Configuration Endpoint]]
+# Service Discovery
+* [[Configuring|Service Discovery: Configuration]]
