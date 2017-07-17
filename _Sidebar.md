@@ -1,6 +1,5 @@
-* [[Home]]  
-
 ### General
+* [[Home]]  
 * [[Building Your First Microdot Service]]
 * [[Contribution Guide]]
 
