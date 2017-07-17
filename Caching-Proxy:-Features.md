@@ -1,6 +1,7 @@
-## Automatic Activation
+## Automatic Wrapping of Service Proxy
 ## Cache Key Generation
-## TTL
-## Background Refresh
+## Time-to-live (TTL)
+## Soft Invalidations
+### Background Refresh
 ## Revocation
 ## Metrics
