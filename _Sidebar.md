@@ -14,5 +14,5 @@
 
 # Configuration
 * [[Repository|Configuration Repository]]
-* [[Objects|Configuration Object]]
+* [[Objects|Configuration Objects]]
 * [[Endpoint|Configuration Endpoint]]
