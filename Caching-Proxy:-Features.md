@@ -8,19 +8,21 @@ The idea behind [[transparent proxies|Caching Proxy: Introduction and Terminolog
 
 The Caching Proxy generates the cache key in the following pattern:
 
-```
+```csharp
 $"{TypeName}.{MethodName}({string.Join(",", ParameterTypes)}#{GetArgumentHash(args)})
 ```
 
 Where `GetArgumentHash` creates converts all the arguments in an array to JSON, calculates the SHA1 hash of it and converts the hash to a Base64 string. So for example, a call to the following method:
 
-```
+```csharp
 void Task SaveUser(string name, int age);
 ```
 
 With the arguments `["Alice", 42]` will produce the following cache key:
 
-
+```csharp
+"ICustomerService.SaveUser(string,int)#lfqfcjjeyjOD5bMtKjtJ3wKTEIs="
+```
 
 ## Time-to-live (TTL)
 ## Soft Invalidations
