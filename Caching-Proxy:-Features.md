@@ -47,5 +47,65 @@ You want to set the Refresh Time to a reasonable amount of time a data can be ou
 You want to set the TTL to the maximum staleness of data you're willing to accept, which beyond that time period you'd rather requests start failing than use data so stale. Remember that the TTL is your safety net in case a service fails, at least some requests will be served from the cache. Beyond the TTL you will have 100% failure rates if the service is still down. Configure it according to your SLA and the amount of time it takes you to detect and recover from a service failure.
 
 ## Revocation
+
+There are two situations where TTLs and soft invalidations are insufficient:
+
+* When your maximum tolerable priod of stale data is very short (seconds or even milliseconds) and the frequency of accessing the data is considerably lower. Since a background refresh only or you can't afford a delayed background refresh that's caused by cache miss that returns stale data.
+* When you want to minimize repated background refreshes for data that doesn't change often on one hand, but want it reasonably fresh on the other hand.
+
+In the first case, background refreshes (even with short Refresh Times) will not be sufficient to ensure that data is fresh because a background refresh is only triggered after stale data is returned. For example, if you need your data to be fresh within a 5 second time period, but you only access the data once a minute, it doesn't matter what you set the Refresh Time to be, you will always get one-minute-old data (since the fresh data of a background refresh will only be served next time you request the data, by which time it's stale again). While setting a TTL of 5 seconds will solve the freshness issue, all requests will have to wait for the data source, negating any advantages the cache provides (you could turn off the cache and get the same effect).
+
+In the second case, you need reasonably fresh data (e.g. maximum 1 minutes old) but the data changes very infrequently (e.g. once a week). This would mean you're performing a lot of background refreshes (once every 10 minutes) that return the exact same data already present in the cache, which is wasteful. Using the 10 minutes/1 week example, you'd be performing about 10,000 refreshes every week (per client) where only one of them would return different data. If you have 100 caches for this data source (say 10 microservices each having 10 nodes), this ratio climbs to 1,000,000:1, making 99.9999% of your refreshes become busywork, contribute nothing to cache coherency. Setting a longer Refresh Time would compromise the freshness of your data and is not an acceptable solution.
+
+The solution is active revocation of data. When a service becomes aware that data which is cached by its clients has changed, it can inform those client that the relevant cached items are stale and should be invalidated. Such a notification system is faster and in many cases uses less resources than timed refreshes. To protect against missed revocation messages causing stale data to be stuck in the cache for extended periods of time, you still want to use TTLs with soft invalidations, but their configured time periods can be very long since they're only used as a safety net.
+
+The Caching Proxy supports revocation using [Revoke Key Accumulation](https://github.com/gigya/microdot/wiki/Caching-Proxy%3A-Introduction-and-Terminology#revoke-key-accumulation). You wrap your returned object in the `Revocable<T>` class which allows you to specify revokes keys for that entity. You cached method should also return a `Task<Revocable<T>>` instead of your entity directly. For example:
+
+Before
+```csharp
+public class User
+{
+	public string FirstName { get; set; }
+    public string LastName { get; set; }
+}
+
+[HttpService(12345)]
+public interface IMyService
+{
+	public Task<User> GetUserByEmail(string email);
+    public Task<User> GetUserByPhoneNumber(string phoneNumber);
+}
+```
+
+After
+```csharp
+public class User
+{
+	public string FirstName { get; set; }
+    public string LastName { get; set; }
+}
+
+[HttpService(12345)]
+public interface IMyService
+{
+	public Task<Revocable<User>> GetUserByEmail(string email);
+    public Task<Revocable<User>> GetUserByPhoneNumber(string phoneNumber);
+}
+```
+
+The `Revocable<T>` class has two properties:
+
+```csharp
+public class Revocable<T> : IRevocable
+{
+	public T Value { get; set; }
+	public IEnumerable<string> RevokeKeys { get; set; }
+}
+```
+
+Place your data in the `Value` property and one or more revoke keys in the `RevokeKeys` property.
+
+When the Caching Proxy receives a Revocable, 
+
 ## Call grouping
 ## Metrics
