@@ -105,7 +105,20 @@ public class Revocable<T> : IRevocable
 
 Place your data in the `Value` property and one or more revoke keys in the `RevokeKeys` property.
 
-When the Caching Proxy receives a Revocable, 
+When the Caching Proxy receives a Revocable, it will listen in to any revocation messages that arrive for those revoke keys. If a revoke message arrives for at least one of the revoke keys, the item will immediately be evicted from the cache (soft invalidations with revocables aren't supported yet).
+
+The reason you can specify more than one revoke key per entity is that:
+1. It may be composed of several other entities, and a revocation of any of those should also revoke the composed entity. For example, if you have an `OrderConfirmation` entity that includes data from both the `Customer` entity and the `Order` entity, you will want to include the revocation keys of both the `Customer` and `Order` that were used to compose it, so that if any of these change `OrderConfirmation` will be revoked.
+
+### Constructing a good revoke key
+
+Revoke keys are string created entirely by you. Microdot currently doesn't provide any facilities to generate a revoke key, so you must take construct them yourself. Revoke keys must be unique, since collisions can unintentionally remove items from a cache, leading to poor performance and reduced failure resiliency.
+
+A good revoke key should have the following properties:
+* To prevent collisions, it should be prefixed by a unique string that identifies your entity throughout the entire system. Be as verbose as you need to ensure uniqueness. A revoke key of `C35895` for a `Customer` entity with an ID of 35895 risks colliding with the revoke key for `Check`. Better keys might be `Accounts.Customer_35895` and `PaymentProcessing.Check_35895`.
+* It should include a unique identifier of the entity (like a primary key from the database), preferably a surrogate key. 
+* It shouldn't include any data that can change (for example, a customer's first and last name) as this could cause the revoke message to contain a different revoke key than the one the entity had when it was retrieved from the data source.
+* To aid debugging, it should be human readable. Hashes, base64 encoded data and the likes should be avoided.
 
 ## Call grouping
 ## Metrics
