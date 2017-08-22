@@ -134,3 +134,24 @@ Other than the advantages outlined above, it might cause you to observe one or m
 * Distributed tracing doesn't show you the `clinetReq` event under the `callId` of your request. This happens because your request joined an existing call group, and the `clientReq` event used the `callId` of the first request (which created the call group), rather than your request. There currently is no way to discover the `callId` of the request the created the call group that you joined, which can make tracing more difficult.
 
 ## Metrics
+
+The CachingProxy exposes several metrics to help you understand how it's used in your service. Metrics are provided in three levels:
+
+* Global (per AppDomain)
+* Per interface
+* Per method
+
+The following metrics are provided at the above three levels:
+
+* Cache Hits
+* Cache Misses
+* Requests that joined a group (still uses the old term "team")
+* Requests awaiting result from data source
+* Requests that failed at the data source
+* Number of times the cache was forcefully cleared
+
+The following are only provided at the global level:
+* Number of entries in the cache
+* Memory consumption of the cache, in megabytes
+* The configured size limit of the cache, in megabytes
+* The configured size limit of the cache, in percent of available physical memory
