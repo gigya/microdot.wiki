@@ -22,15 +22,6 @@ public interface ICustomerService
 }
 ```
 
-## What is call grouping and how does it affect me?
-If you ignore concurrency, when multiple consecutive calls occur, the first one causes a cache miss and the rest are cache hits. All cache misses cause the data source to be contacted, and all cache hits don't.
-
-But what happens if multiple concurrent calls are dispatched before the the result of any of them is returned? After the first call is dispatched, the Caching Proxy creates a **call group** for it, and the other concurrent calls will not go out to the data source, but instead join the existing call group and will share the result from the data source that was contacted for that call group. Effectively several concurrent identical cache misses are batched into a group, and only one request will reach the data source.
-
-This has the advantage of making less requests to the data source and not having to deal with which of several (possibly different) results to put in the cache. On the other hand, it might cause you to observe one or more of the following (possibly undesirable) phenomena:
-* You make several concurrent requests for a call that you know hasn't been cached yet, but you see only one outgoing call in fiddler.
-* Several of your requests get the same exception, even though there was only one failure. That is because an exception that was returned for a call group is propagated to all members of that group.
-
 ## How can I specify the TTL, or disable caching altogether?
 
 See the [[Configuring Service Discovery]] page for information about that.
