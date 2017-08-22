@@ -26,7 +26,7 @@ public interface ICustomerService
 
 See the [[Configuring Service Discovery]] page for information about that.
 
-# How do I know it's working?
+## How do I know it's working?
 
 If you've written your DTOs and interface correctly, when you service starts up or when the component that request the interface is initialized, you will see a message in the log that looks like this:</p>
      
@@ -35,7 +35,7 @@ INFO Caching has been enabled for an interface.. ConfigName=MyNamespace.ICoolSer
 ```    
 This means that the interface specified above has at least one method that is cached and that someone requested an instance of that interface.
 
-# Use outside Service Proxy
+## Use outside Service Proxy
 
 Despite being bundled in `Gigya.Microdot.ServiceProxy` NuGet (and having a similar name), the Caching Proxy is actually a completely separate and independent component that has no dependency on the Service Proxy. For service interfaces, the Service Proxy is wrapped in a Caching Proxy automatically, but you can manually wrap *any* interface and add caching to it (but remember, currently it can only cache async results). This may be useful for interfaces or components that access expensive resources (file system, databases, 3rd party online services, intense computation/hashing/encryption, etc).
 
