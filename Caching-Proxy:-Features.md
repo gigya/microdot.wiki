@@ -121,4 +121,16 @@ A good revoke key should have the following properties:
 * To aid debugging, it should be human readable. Hashes, base64 encoded data and the likes should be avoided.
 
 ## Call grouping
+
+Call grouping is a way to merge several identical concurrent requests into a single request. The idea is that if several components need the same data that's not available to the cache, instead of each of them making their own request, they group together and make a single request, sharing the result between them. This improves performance by reducing redundant calls and simplifies cache management by not having several results competing for the same cache slot.
+
+If you ignore concurrency, when multiple consecutive calls occur, the first one causes a cache miss and the rest are cache hits. All cache misses cause the data source to be contacted, and all cache hits don't.
+
+After a cache miss, the caching proxy starts a request from the data source. If additional requests are made for the same data before the original request to the data source completes, then instead of issuing additional requests to the data source, the Caching Proxy will group those calls into a **call group**. When the request to the data source completes, all members of the call group will share the result from the data source, and that result will be put into the cache. If an exception was thrown during the request to the data source, all members of the call group will receive that exception.
+
+Other than the advantages outlined above, it might cause you to observe one or more of the following (possibly undesirable) phenomena:
+* You make several concurrent requests for a call that you know hasn't been cached yet, but you see only one outgoing call (e.g. in [Fiddler](http://www.telerik.com/fiddler)).
+* Several of your requests get the same exception, even though there was only one failure. That is because an exception that was returned for a call group is propagated to all members of that group.
+* Distributed tracing doesn't show you the `clinetReq` event under the `callId` of your request. This happens because your request joined an existing call group, and the `clientReq` event used the `callId` of the first request (which created the call group), rather than your request. There currently is no way to discover the `callId` of the request the created the call group that you joined, which can make tracing more difficult.
+
 ## Metrics
