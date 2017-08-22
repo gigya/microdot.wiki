@@ -81,14 +81,14 @@ After
 ```csharp
 public class User
 {
-	public string FirstName { get; set; }
+    public string FirstName { get; set; }
     public string LastName { get; set; }
 }
 
 [HttpService(12345)]
 public interface IMyService
 {
-	public Task<Revocable<User>> GetUserByEmail(string email);
+    public Task<Revocable<User>> GetUserByEmail(string email);
     public Task<Revocable<User>> GetUserByPhoneNumber(string phoneNumber);
 }
 ```
@@ -98,8 +98,8 @@ The `Revocable<T>` class has two properties:
 ```csharp
 public class Revocable<T> : IRevocable
 {
-	public T Value { get; set; }
-	public IEnumerable<string> RevokeKeys { get; set; }
+     public T Value { get; set; }
+     public IEnumerable<string> RevokeKeys { get; set; }
 }
 ```
 
