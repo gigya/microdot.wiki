@@ -112,7 +112,7 @@ The reason you can specify more than one revoke key per entity is that:
 
 ### Constructing a good revoke key
 
-Revoke keys are string created entirely by you. Microdot currently doesn't provide any facilities to generate a revoke key, so you must take construct them yourself. Revoke keys must be unique, since collisions can unintentionally remove items from a cache, leading to poor performance and reduced failure resiliency.
+Revoke keys are strings created entirely by you. Microdot currently doesn't provide a facility to generate a revoke key, so you must construct them yourself. Revoke keys must be unique, as collisions can unintentionally remove items from a cache leading to poor performance and reduced failure resiliency.
 
 A good revoke key should have the following properties:
 * To prevent collisions, it should be prefixed by a unique string that identifies your entity throughout the entire system. Be as verbose as you need to ensure uniqueness. A revoke key of `C35895` for a `Customer` entity with an ID of 35895 risks colliding with the revoke key for `Check`. Better keys might be `Accounts.Customer_35895` and `PaymentProcessing.Check_35895`.
