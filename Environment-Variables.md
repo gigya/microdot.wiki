@@ -6,6 +6,7 @@ Microdot uses environment variables as a way to determine various aspects of how
 * **`GIGYA_SERVICE_INSTANCE_NAME`** - Specifies the instance name use to differentiate separate clusters of the same service and same version. The default value is `DefaultInstance`, overridden by this environment variable if specified, which is then overridden by a command line argument ``--InstanceName``.
 * **`DC`** - _[Required]_ Specifies the datacenter where the service is deployed. Usually this is a physical location (like AWS availability zones).
 * **`ENV`** - _[Required]_ Specifies the deployment environment within the datacenter. It is typical to have several environments within a data center for several stages of deployment. For example: private staging, public staging, canary, production.
+* **`CONSUL`** Specifies the address (hostname and port) of the Consul server. If not specified, it assumes there's a local Consul agent and defaults to `127.0.0.1:8500`.
 
 ## Environment Variable File
 
