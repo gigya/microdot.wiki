@@ -344,6 +344,7 @@ namespace InventoryService.Client
 ```csharp
 using Gigya.Microdot.Logging.NLog;
 using Gigya.Microdot.Ninject;
+using Gigya.Microdot.SharedLogic;
 using Ninject;
 using System;
 
