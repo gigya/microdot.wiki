@@ -354,6 +354,7 @@ namespace InventoryService.Client
         static void Main(string[] args)
         {
             Environment.SetEnvironmentVariable("GIGYA_CONFIG_ROOT", Environment.CurrentDirectory);
+            CurrentApplicationInfo.Init("InventoryService.Client");
 
             var kernel = new StandardKernel();
             kernel.Load<MicrodotModule>();
