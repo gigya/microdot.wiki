@@ -26,8 +26,6 @@ nuget Gigya.Microdot.Orleans.Hosting ~> 1.0
 nuget Gigya.Microdot.Orleans.Ninject.Host ~> 1.0
 nuget Gigya.Microdot.Logging.NLog ~> 1.0
 nuget Gigya.Microdot.Ninject ~> 1.0
-nuget Microsoft.Orleans.OrleansCodeGenerator
-nuget Microsoft.Orleans.OrleansCodeGenerator.Build
 ```
 This tells Paket we're using six Microdot NuGets in this solution, limiting their version to specific major versions (e.g. `~> 1.0` is equivalent to the NuGet version range of `[1.0,2.0)`) and two Orleans NuGets with their versions not specified (will be constrained by the Microdot NuGet dependency requirements). When using `paket update` command, Paket will update the packages to the highest non-prerelease versions that have a major version of 1. We don't want other major versions because they can contain breaking changes (as per [Semantic Versioning](http://semver.org/)).
 
