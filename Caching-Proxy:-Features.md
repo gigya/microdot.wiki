@@ -129,7 +129,7 @@ public class UserGrain : Grain, IUserGrain
     private readonly ICacheRevoker CacheRevoker { get; }
     private readonly User Data { get; set; }
 
-    public UserGrai (ICacheRevoker cacheRevoker)
+    public UserGrain(ICacheRevoker cacheRevoker)
     {
         CacheRevoker = cacheRevoker;
     }
