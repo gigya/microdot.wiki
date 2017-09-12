@@ -121,23 +121,23 @@ A good revoke key should have the following properties:
 * To aid debugging, it should be human readable. Hashes, base64 encoded data and the likes should be avoided.
 
 ### Revokeing a cache entry
-You can revoke specified key by useing ```ICacheRevoker``` ```Revoke```.
+You can revoke a specified key by using the ```ICacheRevoker.Revoke()``` method.
 
 ```csharp
-public class MyService:Grain, IUserGrain
+public class UserGrain : Grain, IUserGrain
 {
-private readonly ICacheRevoker _cacheRevoker;
-private readonly User _user;
+    private readonly ICacheRevoker CacheRevoker { get; }
+    private readonly User Data { get; set; }
 
-   public MyService(ICacheRevoker cacheRevoker)
-   {
-    _cacheRevoker = cacheRevoker;
-   }
-
-    public Task SetUserName(string name)
+    public UserGrai (ICacheRevoker cacheRevoker)
     {
-      _cacheRevoker.Revoke(this.GetPrimaryKey());
-      _user.name = name;
+        CacheRevoker = cacheRevoker;
+    }
+
+    public Task SetFirstName(string firstName)
+    {
+        Data.FirstName = firstName;
+        CacheRevoker.Revoke($"Billing.User_{this.GetPrimaryKey()}");
     }
 }
 ```
