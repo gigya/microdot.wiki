@@ -120,7 +120,7 @@ A good revoke key should have the following properties:
 * It shouldn't include any data that can change (for example, a customer's first and last name) as this could cause the revoke message to contain a different revoke key than the one the entity had when it was retrieved from the data source.
 * To aid debugging, it should be human readable. Hashes, base64 encoded data and the likes should be avoided.
 
-### Revokeing a cache entry
+### Revoking a cache entry
 You can revoke a specified key by using the ```ICacheRevoker.Revoke()``` method.
 
 ```csharp
@@ -141,6 +141,9 @@ public class UserGrain : Grain, IUserGrain
     }
 }
 ```
+> Note that in order to for revokes to work, you must implement and bind two interface: `IRevokeListener` for receiving revokes and `ICacheRevoker` for sending revoke messages.
+
+
 ## Call grouping
 
 Call grouping is a way to merge several identical concurrent requests into a single request. The idea is that if several components need the same data that's not available to the cache, instead of each of them making their own request, they group together and make a single request, sharing the result between them. This improves performance by reducing redundant calls and simplifies cache management by not having several results competing for the same cache slot.
