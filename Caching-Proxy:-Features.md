@@ -141,7 +141,7 @@ public class UserGrain : Grain, IUserGrain
     }
 }
 ```
-> Note that in order to for revokes to work, you must implement and bind two interface: `IRevokeListener` for receiving revokes and `ICacheRevoker` for sending revoke messages.
+> Note that in order to for revokes to work, you must implement and bind two interface: [`ICacheRevoker`](https://github.com/gigya/microdot/blob/develop/Gigya.Microdot.Interfaces/ICacheRevoker.cs) for sending revoke messages and [`IRevokeListener`](https://github.com/gigya/microdot/blob/develop/Gigya.Microdot.ServiceProxy/Caching/IRevokeListener.cs) for receiving revoke messages (which the Caching Proxy subscribes to revoke events on its `RevokeSource` property using [TPL Dataflow](https://docs.microsoft.com/en-us/dotnet/standard/parallel-programming/dataflow-task-parallel-library)). At Gigya we use an internal implementation that uses [RabbitMQ](https://www.rabbitmq.com/), but you may implement it using any [pub-sub](https://en.wikipedia.org/wiki/Publish%E2%80%93subscribe_pattern) or message broadcast infrastructure.
 
 
 ## Call grouping
