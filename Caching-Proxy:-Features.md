@@ -30,7 +30,7 @@ You can define a TTL to evict an item from the cache after a certain period of t
 
 The Caching Proxy doesn't support sliding TTLs in its current version, but only absolute TTLs. Sliding TTLs are effectively implemented by background refreshes (see below).
 
-Using configuration, can change the TTL of the cache (default is 6 hours) at either the service level, which affects all cached methods on that service, or at the method level, which affect only a specific method group (all of its overloads). For more information about how to change the caching TTLs in the configurations, see [[Service Discovery: Configuration]].
+Using configuration you can change the TTL of the cache (default is 6 hours) at either the service level, which affects all cached methods on that service, or at the method level, which affect only a specific method group (all of its overloads). For more information about how to change the caching TTLs in the configurations, see [[Service Discovery: Configuration]].
 
 ## Soft Invalidations and Background Refresh
 
@@ -38,11 +38,11 @@ Traditional TTLs have certain downsides. One of them is "latency spiked". Since 
 
 To avoid those issues, the Caching Proxy implements a soft invalidation mechanism, where an item is only marked as stale rather than actually being evicted. An item is marked as stale after a certain period of time, called *Refresh Time*, since it's been in the cache, typically much shorter than the TTL. The default is 1 minute, but can be changed using configurations (see [[Service Discovery: Configuration]]).
 
-When an item is requested from the cache but only a stale item is available, it is returned to the caller but a background refresh process is started that attempts to get the latest version of the item and replace the stale one that's in the cache with the freshly retrieve version. The background process contacts the data source, and if an item is returned, it puts it in the cache, overwriting the old item. It also resets the TTL and Refresh Time, which has the effect of a sliding TTL. If for any reason the data source doesn't return an item (usually when an exception was thrown), the stale item will remain in the cache and will continue to be served to any callers. A waiting time called **Failed Refresh Delay** (also configurable, default to 1 second) will be enacted before additional attempts are made to to retrieve the value from the data source, so that it's not "hammered". There is no maximum number of retries, attempts to refresh the data will continue until the TTL elapses and the item is evicted from the cache.
+When an item is requested from the cache but only a stale item is available, it is returned to the caller but a background refresh process is started that attempts to get the latest version of the item and replace the stale one that's in the cache with the freshly retrieve version. The background process contacts the data source, and if an item is returned, it puts it in the cache, overwriting the old item. It also resets the TTL and Refresh Time, which has the effect of a sliding TTL. If for any reason the data source doesn't return an item (usually when an exception was thrown), the stale item will remain in the cache and will continue to be served to any callers. A waiting time called **Failed Refresh Delay** (also configurable, default to 1 second) will be enacted before additional attempts are made to retrieve the value from the data source, so that it's not "hammered". There is no maximum number of retries, attempts to refresh the data will continue until the TTL elapses and the item is evicted from the cache.
 
-This soft invalidation prevents sudden latency and throughputs changes when the TTL expires (which can be much shorter if soft invalidation wasn't available), and allows the cache to protect against unavailability of a service due to longer TTLS. If using the default TTL of 6 hours and Refresh Time of 1 minutes, data in the cache would be kept up-to-date up to around 1 minute and yet allow for a service to be down for up to 6 hours before the cache no longer has even stale data to serve. This is a good balance of keeping the data fresh and available.
+This soft invalidation prevents sudden latency and throughputs changes when the TTL expires (which can be much shorter if soft invalidation wasn't available) and allows the cache to protect against unavailability of a service due to longer TTLs. If using the default TTL of 6 hours and Refresh Time of 1 minutes, data in the cache would be kept up-to-date up to around 1 minute and yet allow for a service to be down for up to 6 hours before the cache no longer has even stale data to serve. This is a good balance of keeping the data fresh and available.
 
-You want to set the Refresh Time to a reasonable amount of time a data can be out of date but still useful. The shorted the time period, the bigger the load on the system and the lower the benefit of the cache.
+You want to set the Refresh Time to a reasonable amount of time a data can be out of date but still useful. The shorter the time period, the bigger the load on the system and the lower the benefit of the cache.
 
 You want to set the TTL to the maximum staleness of data you're willing to accept, which beyond that time period you'd rather requests start failing than use data so stale. Remember that the TTL is your safety net in case a service fails, at least some requests will be served from the cache. Beyond the TTL you will have 100% failure rates if the service is still down. Configure it according to your SLA and the amount of time it takes you to detect and recover from a service failure.
 
@@ -50,14 +50,14 @@ You want to set the TTL to the maximum staleness of data you're willing to accep
 
 There are two situations where TTLs and soft invalidations are insufficient:
 
-* When your maximum tolerable priod of stale data is very short (seconds or even milliseconds) and the frequency of accessing the data is considerably lower. Since a background refresh only or you can't afford a delayed background refresh that's caused by cache miss that returns stale data.
-* When you want to minimize repated background refreshes for data that doesn't change often on one hand, but want it reasonably fresh on the other hand.
+* When your maximum tolerable period of stale data is very short (seconds or even milliseconds) and the frequency of accessing the data is considerably lower. Since a background refresh only or you can't afford a delayed background refresh that's caused by cache miss that returns stale data.
+* When you want to minimize repeated background refreshes for data that doesn't change often on one hand, but want it reasonably fresh on the other hand.
 
 In the first case, background refreshes (even with short Refresh Times) will not be sufficient to ensure that data is fresh because a background refresh is only triggered after stale data is returned. For example, if you need your data to be fresh within a 5 second time period, but you only access the data once a minute, it doesn't matter what you set the Refresh Time to be, you will always get one-minute-old data (since the fresh data of a background refresh will only be served next time you request the data, by which time it's stale again). While setting a TTL of 5 seconds will solve the freshness issue, all requests will have to wait for the data source, negating any advantages the cache provides (you could turn off the cache and get the same effect).
 
 In the second case, you need reasonably fresh data (e.g. maximum 1 minutes old) but the data changes very infrequently (e.g. once a week). This would mean you're performing a lot of background refreshes (once every 10 minutes) that return the exact same data already present in the cache, which is wasteful. Using the 10 minutes/1 week example, you'd be performing about 10,000 refreshes every week (per client) where only one of them would return different data. If you have 100 caches for this data source (say 10 microservices each having 10 nodes), this ratio climbs to 1,000,000:1, making 99.9999% of your refreshes become busywork, contribute nothing to cache coherency. Setting a longer Refresh Time would compromise the freshness of your data and is not an acceptable solution.
 
-The solution is active revocation of data. When a service becomes aware that data which is cached by its clients has changed, it can inform those client that the relevant cached items are stale and should be invalidated. Such a notification system is faster and in many cases uses less resources than timed refreshes. To protect against missed revocation messages causing stale data to be stuck in the cache for extended periods of time, you still want to use TTLs with soft invalidations, but their configured time periods can be very long since they're only used as a safety net.
+The solution is active revocation of data. When a service becomes aware that data which is cached by its clients has changed, it can inform those clients that the relevant cached items are stale and should be invalidated. Such a notification system is faster and in many cases uses fewer resources than timed refreshes. To protect against missed revocation messages causing stale data to be stuck in the cache for extended periods of time, you still want to use TTLs with soft invalidations, but their configured time periods can be very long since they're only used as a safety net.
 
 The Caching Proxy supports revocation using [Revoke Key Accumulation](https://github.com/gigya/microdot/wiki/Caching-Proxy%3A-Introduction-and-Terminology#revoke-key-accumulation). You wrap your returned object in the `Revocable<T>` class which allows you to specify revokes keys for that entity. You cached method should also return a `Task<Revocable<T>>` instead of your entity directly. For example:
 
@@ -120,6 +120,27 @@ A good revoke key should have the following properties:
 * It shouldn't include any data that can change (for example, a customer's first and last name) as this could cause the revoke message to contain a different revoke key than the one the entity had when it was retrieved from the data source.
 * To aid debugging, it should be human readable. Hashes, base64 encoded data and the likes should be avoided.
 
+### Revokeing a cache entry
+You can revoke specified key by useing ```ICacheRevoker``` ```Revoke```.
+
+```csharp
+public class MyService:Grain, IUserGrain
+{
+private readonly ICacheRevoker _cacheRevoker;
+private readonly User _user;
+
+   public MyService(ICacheRevoker cacheRevoker)
+   {
+    _cacheRevoker = cacheRevoker;
+   }
+
+    public Task SetUserName(string name)
+    {
+      _cacheRevoker.Revoke(this.GetPrimaryKey());
+      _user.name = name;
+    }
+}
+```
 ## Call grouping
 
 Call grouping is a way to merge several identical concurrent requests into a single request. The idea is that if several components need the same data that's not available to the cache, instead of each of them making their own request, they group together and make a single request, sharing the result between them. This improves performance by reducing redundant calls and simplifies cache management by not having several results competing for the same cache slot.
