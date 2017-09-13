@@ -88,7 +88,10 @@ public class User
 [HttpService(12345)]
 public interface IMyService
 {
+    [Cached]
     public Task<Revocable<User>> GetUserByEmail(string email);
+
+    [Cached]
     public Task<Revocable<User>> GetUserByPhoneNumber(string phoneNumber);
 }
 ```
