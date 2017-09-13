@@ -69,7 +69,7 @@ public class User
     public string LastName { get; set; }
 }
 
-[HttpService(12345)]
+[HttpService(10000)]
 public interface IMyService
 {
     public Task<User> GetUserByEmail(string email);
