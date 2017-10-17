@@ -18,3 +18,6 @@
 
 ### Service Discovery
 * [[Configuring|Service Discovery: Configuration]]
+
+### Testing
+* [[Writing Functional Tests for Your Service]]
