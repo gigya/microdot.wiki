@@ -1,3 +1,4 @@
+MicroDot functional testing provides a way to checking running service with mock dependency. 
 
 
 ## Testing Host Binding
