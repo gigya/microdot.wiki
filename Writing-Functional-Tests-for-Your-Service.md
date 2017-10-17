@@ -36,8 +36,9 @@ The host will start on another AppDomain, every test assembly should run on a di
 
  ```
 _serviceTester =_initializer.Kernel.GetServiceTester<MyServiceHost>(basePortOverride:ServiceTesterPort);
-You should dispose ServiceTester at the end of your tests.
 ```
+You should dispose ServiceTester at the end of your tests.
+
  
 ## Create Test
 ```
