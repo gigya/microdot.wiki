@@ -32,7 +32,7 @@ var kernel = new TestingKernel<ConsoleLog>();
 You should dispose of it at the end of your tests.
 
 ## Start Service Tester
-The ServiceTester starts the service in a new AppDomain. Every service in each assembly should run on a different port because by default NUnit parallelizes tests in different assemblies, so they must be in different ports in order not to conflict.
+The `ServiceTester` starts the service in a new AppDomain. Every service in each assembly should run on a different port because by default NUnit parallelizes tests in different assemblies, so they must be in different ports in order not to conflict.
 
 ```csharp
 _serviceTester =_initializer.Kernel.GetServiceTester<MyServiceHost>(basePortOverride: ServiceTesterPort);
