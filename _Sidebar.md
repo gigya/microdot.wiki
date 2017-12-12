@@ -20,4 +20,4 @@
 * [[Configuring|Service Discovery: Configuration]]
 
 ### Testing
-* [[Writing Functional Tests for Your Service]]
+* [[Writing Functional Tests]]
