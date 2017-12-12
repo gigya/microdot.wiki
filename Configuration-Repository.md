@@ -29,7 +29,7 @@ The configuration repository is stored in XML files.
 Files are stored in folders, one folder for each configuration level.
 
 ### configPaths.json
-The mapping of configuration levels to their matching folder is stored in a JSON file that usually named `configPaths.json`. The file's location can be set by an environment variable named **GIGYA_CONFIG_PATHS_FILE**. (By default, the file is stored at _D:\Gigya\Config\loadPaths.json_).  
+The mapping of configuration levels to their matching folder is stored in a JSON file that usually named `configPaths.json`. The file's location can be set by an environment variable named `GIGYA_CONFIG_PATHS_FILE` (see [[Environment Variables]] for more info).  
 The file is a list of configuration folders, each representing a level, sorted by their priority. The lowest priority is considered to be the first level. Any level with a higher priority will override it.
 
 ```json
@@ -104,3 +104,5 @@ All files that read by the configuration system are monitored for changes. When 
 After a file change is detected, the configuration will wait for 5 seconds before it actually reloads the files, to prevent multiple file changes from causing repeated re-calculations.
 
 During a reload, if any file has invalid XML (or cannot be successfully parsed for any reason), then the whole reload process is aborted and the existing configuration entries (before the reload) are used, and a warning is written to the log. Another attempt is made each time more changes are detected.
+
+In order for change detection to work, all configuration locations specified in `configPaths.json` must be placed under the folder specified in the `GIGYA_CONFIG_ROOT` environment variable. See [[Environment Variables]] for more info.
