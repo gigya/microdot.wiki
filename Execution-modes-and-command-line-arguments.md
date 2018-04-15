@@ -33,9 +33,9 @@ All the arguments have smart defaults, which are selected based on either the en
 ### `ServiceStartupMode` enum values
 |Name|Description|Is the default value when|
 |--- |--- |--- |
-|CommandLineInteractive|Specifies that the service will run in command-line mode, expecting input from the user.|Compiled with Debug* configuration and standard output is not redirected.|
-|CommandLineNonInteractive|Specifies that the service will run in command-line mode, not requiring any input from the user.|Compiled with Debug* configuration and standard output is redirected.|
-|WindowsService|Specifies that the service will run as a Windows service. Note: This is not suitable for Linux and should therefore a different value should be explicitly set when running under Linux.|Compiled with Release* configuration.|
+|CommandLineInteractive|Specifies that the service will run in command-line mode, expecting input from the user.|Standard output is not redirected.|
+|CommandLineNonInteractive|Specifies that the service will run in command-line mode, not requiring any input from the user.|Standard output is redirected.|
+|WindowsService|Specifies that the service will run as a Windows service. Note: This is not suitable for Linux and should therefore a different value should be explicitly set when running under Linux.|Never.|
 
 ### `ConsoleOutputMode` enum values
 |Name|Description|Is the default value when|
