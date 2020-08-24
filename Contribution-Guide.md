@@ -13,10 +13,6 @@ This project accepts and encourages contributions to any aspect of the project -
 This allows Microdot to listen to HTTP requests on ports 5555 and 6555 without administrator privileges. Alternatively, you can run Visual Studio as Administrator.
 1. Run all the tests in the solution.
 
-## Signing the Contributor License Agreement
-Before we can accept contributions from you, you must sign our Contributor License Agreement. To do that:  
-1. 
-
 ## Coding Conventions
 *Highlight major coding conventions*
 
